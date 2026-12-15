@@ -53,12 +53,29 @@
   text-underline-offset: 3px;
 }
 .gl:hover { color: var(--accent); }
-.gl[aria-expanded="true"]::after {
-  content: " (" attr(data-fr) ")";
-  color: var(--accent);
-  font-style: italic;
-  font-size: .9em;
+
+/* Tous les autres mots : cliquables, sans soulignement pour ne pas gêner la lecture. */
+.w { cursor: pointer; border-radius: 3px; }
+.w:hover, .gl:hover { background: var(--accent-soft); }
+.w.is-open, .gl.is-open { background: var(--accent-soft); color: var(--accent); }
+
+/* Bulle de traduction */
+.word-pop {
+  position: absolute;
+  z-index: 50;
+  min-width: 12rem;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: .7rem .9rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), 0 8px 24px rgba(0, 0, 0, .12);
 }
+.pop-en { margin: 0; font-weight: 600; }
+.pop-fr { margin: .2rem 0 .6rem; color: var(--accent); }
+.pop-actions { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.pop-actions .btn { padding: .3rem .7rem; font-size: .85rem; }
 
 .questions { padding-left: 1.3rem; }
 .questions li { margin-bottom: .5rem; }

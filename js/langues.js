@@ -82,11 +82,22 @@ const Article = {
       const i = html.findIndex(p => re.test(p));
       if (i === -1) continue;
       html[i] = html[i].replace(re, match => {
-        saved.push(`<button type="button" class="gl" aria-expanded="false" data-fr="${Utils.escape(term.fr)}">${match}</button>`);
+        saved.push(`<button type="button" class="gl" data-w="${Utils.escape(match.toLowerCase())}">${match}</button>`);
         return `\u0000${saved.length - 1}\u0000`;
       });
     }
-    return html.map(p => "<p>" + p.replace(/\u0000(\d+)\u0000/g, (_, n) => saved[n]) + "</p>").join("");
+    return html.map(p => "<p>" + this.wrapWords(p).replace(/\u0000(\d+)\u0000/g, (_, n) => saved[n]) + "</p>").join("");
+  },
+
+  /**
+   * Entoure chaque mot d'un <span class="w"> pour pouvoir cliquer dessus.
+   * Le texte est déjà échappé : on saute les entités comme &quot;
+   * (sinon "quot" deviendrait un mot), et les lettres collées à un
+   * chiffre ("16th").
+   */
+  wrapWords(html) {
+    return html.replace(/&[a-z]+;|\d+[A-Za-z]+|[A-Za-zÀ-ÿ]+(?:'[A-Za-zÀ-ÿ]+)?/g, m =>
+      m.startsWith("&") || /^\d/.test(m) ? m : `<span class="w" data-w="${m.toLowerCase()}">${m}</span>`);
   },
 
   render() {
@@ -97,8 +108,9 @@ const Article = {
 
     el.innerHTML = `
       <p class="article-meta"><span>${a.topic}</span> · <span>level ${a.level}</span> · <span>${Math.max(2, Math.round(a.paras.join(" ").split(/\s+/).length / 100))} min</span></p>
-      <h2>${a.title}</h2>
-      <p class="article-tip" lang="fr">Clique sur un mot souligné pour voir sa traduction. Essaie d'abord de deviner.</p>
+      <h2>${this.wrapWords(Utils.escape(a.title))}</h2>
+      <p class="article-tip" lang="fr">Clique sur n'importe quel mot pour voir sa traduction. Les mots soulignés sont les mots clés de l'article.
+        Le bon réflexe : essaie de deviner une seconde avant de cliquer, et ajoute à ton vocabulaire les mots que tu veux retenir.</p>
       <div class="article-body">${this.linkGlossary(a.paras, a.glossary)}</div>
 
       <h3 lang="fr">Compréhension</h3>
@@ -121,10 +133,7 @@ const Article = {
         </a>
       </div>`;
 
-    // Un clic sur un mot affiche / cache sa traduction juste après lui.
-    el.querySelectorAll(".gl").forEach(btn => btn.addEventListener("click", () => {
-      btn.setAttribute("aria-expanded", String(btn.getAttribute("aria-expanded") !== "true"));
-    }));
+    Popup.article = a;
 
     document.getElementById("read-toggle").addEventListener("click", () => {
       updateData(d => {
@@ -136,6 +145,84 @@ const Article = {
     });
   }
 };
+
+
+/* =========================================================
+   TRADUCTION AU CLIC
+   Une seule bulle pour toute la page, placée sous le mot cliqué.
+   Ordre de recherche : glossaire de l'article (sens précis dans
+   le texte), puis le dictionnaire data/langues-dico.js.
+   ========================================================= */
+const Popup = {
+  article: null, // article affiché, pour lire son glossaire
+  el: null,
+  word: null,
+
+  translate(word) {
+    const w = word.toLowerCase();
+    const gl = this.article && this.article.glossary.find(g => g.en.toLowerCase() === w);
+    if (gl) return gl.fr;
+    return LANGUES_DICO[w] || LANGUES_DICO[w.replace(/'s$/, "")] || null;
+  },
+
+  open(target) {
+    this.close();
+    const word = target.textContent;
+    const fr = this.translate(word);
+    const known = getData().vocab.some(v => v.en.toLowerCase() === word.toLowerCase());
+    this.word = { en: word, fr };
+
+    const box = document.createElement("div");
+    box.className = "word-pop";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Traduction de " + word);
+    box.innerHTML = `
+      <p class="pop-en" lang="en">${Utils.escape(word)}</p>
+      <p class="pop-fr">${fr ? Utils.escape(fr) : "Pas encore traduit dans le carnet."}</p>
+      <div class="pop-actions">
+        ${fr ? `<button type="button" class="btn" data-pop="add"${known ? " disabled" : ""}>${known ? "✓ Dans ton vocabulaire" : "+ Mon vocabulaire"}</button>` : ""}
+        <a class="small" href="https://www.wordreference.com/enfr/${encodeURIComponent(word.toLowerCase())}" target="_blank" rel="noopener">WordReference ↗</a>
+      </div>`;
+    document.body.appendChild(box);
+
+    // Position : sous le mot, sans dépasser de l'écran.
+    const r = target.getBoundingClientRect();
+    const left = Math.min(Math.max(8, r.left + window.scrollX), window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 8);
+    box.style.left = left + "px";
+    box.style.top = (r.bottom + window.scrollY + 6) + "px";
+
+    target.classList.add("is-open");
+    this.el = box;
+    this.target = target;
+  },
+
+  close() {
+    if (this.el) this.el.remove();
+    if (this.target) this.target.classList.remove("is-open");
+    this.el = this.target = null;
+  }
+};
+
+document.getElementById("article").addEventListener("click", e => {
+  const t = e.target.closest(".w, .gl");
+  if (!t) return;
+  e.stopPropagation();
+  if (Popup.target === t) Popup.close(); else Popup.open(t);
+});
+document.addEventListener("click", e => {
+  if (!Popup.el) return;
+  if (e.target.closest(".word-pop")) {
+    if (e.target.dataset.pop === "add") {
+      Vocab.addItem(Popup.word.en.toLowerCase(), Popup.word.fr);
+      e.target.textContent = "✓ Dans ton vocabulaire";
+      e.target.disabled = true;
+    }
+    return;
+  }
+  Popup.close();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") Popup.close(); });
+window.addEventListener("resize", () => Popup.close());
 
 
 /* =========================================================
@@ -254,17 +341,22 @@ const Vocab = {
       </li>`).join("");
   },
 
+  /** Ajoute un mot (depuis le formulaire ou depuis la bulle de traduction). */
+  addItem(en, fr) {
+    const item = { id: Utils.uid(), en, fr, week: Weeks.key(current) };
+    updateData(d => ({ ...d, vocab: [item, ...d.vocab] })); // le plus récent en haut
+    this.render();
+  },
+
   init() {
     document.getElementById("vocab-form").addEventListener("submit", e => {
       e.preventDefault();
       const en = document.getElementById("vocab-en");
       const fr = document.getElementById("vocab-fr");
       if (!en.value.trim() || !fr.value.trim()) return;
-      const item = { id: Utils.uid(), en: en.value.trim(), fr: fr.value.trim(), week: Weeks.key(current) };
-      updateData(d => ({ ...d, vocab: [item, ...d.vocab] })); // le plus récent en haut
+      this.addItem(en.value.trim(), fr.value.trim());
       en.value = fr.value = "";
       en.focus();
-      this.render();
     });
     document.getElementById("vocab-list").addEventListener("click", e => {
       const id = e.target.dataset.del;
@@ -280,6 +372,7 @@ const Vocab = {
    NAVIGATION ENTRE LES SEMAINES
    ========================================================= */
 function renderWeek() {
+  Popup.close();
   const isThisWeek = Weeks.key(current) === Weeks.key(thisMonday());
   const [, num] = Weeks.key(current).split("-W");
   document.getElementById("week-num").textContent = `Semaine ${Number(num)}`;
