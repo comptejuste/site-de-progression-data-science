@@ -134,7 +134,7 @@
   .stats { grid-template-columns: 1fr 1fr; }
   .stats > :last-child { grid-column: 1 / -1; }
   .goal-form { grid-template-columns: 1fr 1fr; }
-  .goal-form input { grid-column: 1 / -1; }
+  .goal-form .dictee-wrap, .goal-form input { grid-column: 1 / -1; }
   .goal button { opacity: 1; }  /* pas de survol sur téléphone */
 }
 

@@ -266,7 +266,7 @@ const Quiz = {
         ? `<div class="choices">${q.order.map(c => `
               <label class="choice"><input type="radio" name="q${i}" value="${c}"> <span>${q.choices[c]}</span></label>`).join("")}
            </div>`
-        : `<input type="text" class="q-input" name="q${i}" autocomplete="off" inputmode="text" aria-label="Ta réponse">`;
+        : `<input type="text" class="q-input" data-no-dictee name="q${i}" autocomplete="off" inputmode="text" aria-label="Ta réponse">`;
       return `
         <div class="card question" data-index="${i}">
           <span class="q-num">Question ${i + 1}/${qs.length} · ${chapterTitle(q.chapter)}</span>

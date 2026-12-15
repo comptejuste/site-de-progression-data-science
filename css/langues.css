@@ -130,7 +130,7 @@
 
 /* ---------- Vocabulaire ---------- */
 .vocab-form { display: flex; gap: .4rem; flex-wrap: wrap; }
-.vocab-form input { flex: 1 1 7rem; min-width: 0; }
+.vocab-form input, .vocab-form .dictee-wrap { flex: 1 1 7rem; min-width: 0; }
 .vocab-list { list-style: none; padding: 0; margin: .8rem 0 0; max-height: 18rem; overflow-y: auto; }
 .vocab-list li { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
 .vocab-fr { color: var(--ink-soft); font-size: .9rem; margin-left: auto; text-align: right; }
