@@ -143,6 +143,47 @@ function flushSave() {
   pendingSave = null;
 }
 
+/* ---------- Barre de symboles ----------
+   Pour les claviers sans pavé numérique (ou sur téléphone) :
+   un clic insère le symbole à l'endroit du curseur.
+   Pour ( ) [ ] { } et les guillemets, on insère la paire
+   et on place le curseur au milieu : il ne reste qu'à écrire dedans.
+   Si du texte est sélectionné, il est entouré par la paire. */
+const SYMBOLS = [
+  { t: "( )", open: "(", close: ")" }, { t: "[ ]", open: "[", close: "]" }, { t: "{ }", open: "{", close: "}" },
+  { t: "\" \"", open: "\"", close: "\"", label: "guillemets" }, { t: "' '", open: "'", close: "'", label: "apostrophes" },
+  { t: ":" }, { t: "=" }, { t: "==" }, { t: "!=" }, { t: "<" }, { t: ">" }, { t: "<=" }, { t: ">=" },
+  { t: "+" }, { t: "-" }, { t: "*" }, { t: "/" }, { t: "//" }, { t: "%" }, { t: "**" },
+  { t: "," }, { t: "." }, { t: "_" }, { t: "#" },
+  { t: "⇥", ins: "    ", label: "tabulation (4 espaces)" },
+  { t: "print()", open: "print(", close: ")" }
+];
+const symBar = document.getElementById("sym-bar");
+symBar.innerHTML = SYMBOLS.map((s, i) =>
+  `<button type="button" class="sym" data-i="${i}" aria-label="${Utils.escape(s.label || s.t)}">${Utils.escape(s.t)}</button>`).join("");
+// mousedown + preventDefault : l'éditeur garde le focus (et le curseur) pendant le clic.
+symBar.addEventListener("mousedown", e => { if (e.target.closest(".sym")) e.preventDefault(); });
+symBar.addEventListener("click", e => {
+  const b = e.target.closest(".sym");
+  if (!b) return;
+  const s = SYMBOLS[b.dataset.i];
+  if (s.open) {
+    const sel = editor.getSelection();
+    editor.replaceSelection(s.open + sel + s.close);
+    if (!sel) {   // curseur entre les deux
+      const c = editor.getCursor();
+      editor.setCursor({ line: c.line, ch: c.ch - s.close.length });
+    }
+  } else {
+    const txt = s.ins || s.t;
+    // Espaces autour des opérateurs, comme on l'écrit en Python (sauf . : , _ # qui se collent).
+    const spaced = /^(=|==|!=|<|>|<=|>=|\+|-|\*|\/|\/\/|%|\*\*)$/.test(txt);
+    const before = editor.getRange({ line: editor.getCursor().line, ch: Math.max(0, editor.getCursor().ch - 1) }, editor.getCursor());
+    editor.replaceSelection(spaced ? (before === " " || before === "" ? "" : " ") + txt + " " : txt);
+  }
+  editor.focus();
+});
+
 editor.on("change", () => {
   if (loadingLesson) return;
   // On mémorise la leçon MAINTENANT : le code part toujours au bon endroit.

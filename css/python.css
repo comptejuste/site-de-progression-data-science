@@ -173,3 +173,19 @@ kbd {
   }
   .lesson-main > .exercise-card { margin-top: 0; position: sticky; top: 1rem; }
 }
+
+/* ---------- Barre de symboles sous l'éditeur ---------- */
+.sym-bar { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0 .2rem; }
+.sym {
+  font-family: var(--font-mono); font-size: .9rem; line-height: 1;
+  min-width: 2.3rem; padding: .45rem .5rem;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+}
+.sym:hover { border-color: var(--accent); color: var(--accent); }
+.sym:active { background: var(--accent-soft); }
+@media (max-width: 860px) {
+  /* Sur téléphone : une seule ligne qu'on fait défiler du doigt. */
+  .sym-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
+  .sym { flex: 0 0 auto; }
+}

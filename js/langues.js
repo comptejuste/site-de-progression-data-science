@@ -38,14 +38,30 @@ const Weeks = {
   },
 
   /**
-   * Numéro de l'article pour une semaine. On compte les semaines depuis
-   * un lundi de référence : ainsi la rotation continue sans sauter au 1er janvier.
+   * Numéro de l'article pour une semaine.
+   *
+   * Jusqu'à la semaine du 14 décembre 2026, il n'y avait que 10 articles :
+   * on comptait les semaines depuis le lundi 1er janvier 2024, modulo 10.
+   * On garde ce calcul pour ces semaines-là, pour que chaque note déjà écrite
+   * reste à côté de son article.
+   *
+   * À partir du 14 décembre 2026 : on garde l'article de cette semaine-là,
+   * puis viennent les nouveaux articles (11e, 12e...), puis les 9 anciens,
+   * et on recommence. Ainsi, aucun article ne revient avant d'avoir lu tous les autres.
    */
   articleIndex(monday) {
-    const ref = new Date(2024, 0, 1, 12); // lundi 1er janvier 2024
-    const weeks = Math.round((monday - ref) / (7 * 86400000));
-    const n = LANGUES_ARTICLES.length;
-    return ((weeks % n) + n) % n; // modulo toujours positif
+    const week = 7 * 86400000;
+    const OLD = 10;                                   // nombre d'articles de la première série
+    const ref = new Date(2024, 0, 1, 12);             // lundi 1er janvier 2024
+    const start = new Date(2026, 11, 14, 12);         // lundi 14 décembre 2026
+    const mod = (a, n) => ((a % n) + n) % n;          // modulo toujours positif
+    if (monday < start) return mod(Math.round((monday - ref) / week), OLD);
+
+    const first = mod(Math.round((start - ref) / week), OLD);       // article de la semaine du 14 déc.
+    const order = [first];
+    for (let i = OLD; i < LANGUES_ARTICLES.length; i++) order.push(i);  // les nouveaux
+    for (let i = 0; i < OLD; i++) if (i !== first) order.push(i);      // puis les anciens
+    return order[mod(Math.round((monday - start) / week), order.length)];
   },
 
   /** "du 14 au 20 déc." */
