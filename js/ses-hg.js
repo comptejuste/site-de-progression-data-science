@@ -6,6 +6,7 @@
      "leitner"     : état des cartes (voir js/lib/leitner.js)
      "customCards" : [{ id, deck, q, a }] tes propres cartes
      "seshgPicked" : liste des thèmes cochés pour réviser
+     "seshgKnown"  : thèmes qui existaient lors de ce choix
    Adresses : #fiches/ses-prod, #reviser, #cartes
    ========================================================= */
 
@@ -97,6 +98,10 @@ const Fiches = {
 /* =========================================================
    2. RÉVISION
    ========================================================= */
+/* Les 10 premiers thèmes du site (avant l'ajout de décembre 2026). */
+const FIRST_DECKS = ["ses-prod", "ses-marche", "ses-fin", "ses-socia", "ses-emploi",
+  "his-antiq", "his-monde", "his-rev", "geo-env", "geo-mob"];
+
 const Review = {
   queue: [],   // cartes restant à voir dans la séance
   failed: new Set(), // cartes ratées pendant cette séance
@@ -105,13 +110,19 @@ const Review = {
   current: null,
   showing: false,
 
+  /* Thèmes cochés pour la révision. Un thème ajouté au site depuis
+     ta dernière séance (absent de "seshgKnown") est coché d'office. */
   picked() {
-    return Store.get("seshgPicked", SESHG_DECKS.map(d => d.id));
+    const all = SESHG_DECKS.map(d => d.id);
+    const saved = Store.get("seshgPicked", null);
+    if (!saved) return all;
+    const known = Store.get("seshgKnown", FIRST_DECKS);
+    return [...saved, ...all.filter(id => !known.includes(id) && !saved.includes(id))];
   },
 
   /** Arrivée depuis "Réviser ce thème" : seul ce thème est coché. */
   preselect(deckId) {
-    if (SESHG_DECKS.some(d => d.id === deckId)) Store.set("seshgPicked", [deckId]);
+    if (SESHG_DECKS.some(d => d.id === deckId)) { Store.set("seshgPicked", [deckId]); Store.set("seshgKnown", SESHG_DECKS.map(d => d.id)); }
   },
 
   renderSetup() {
@@ -146,6 +157,7 @@ const Review = {
   start() {
     const ids = [...document.querySelectorAll("#deck-picker input:checked")].map(i => i.value);
     Store.set("seshgPicked", ids);
+    Store.set("seshgKnown", SESHG_DECKS.map(d => d.id));
     const includeAll = document.getElementById("review-all").checked;
 
     // On rassemble les cartes des thèmes choisis, dues (ou toutes), puis on mélange.
