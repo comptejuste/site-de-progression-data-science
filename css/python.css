@@ -81,6 +81,20 @@ kbd {
 .py-status.is-ready { color: var(--good); }
 .py-status.is-busy { color: var(--warn); }
 .ex-prompt { margin-bottom: 1rem; }
+
+/* Onglets des exercices d'une leçon (Leçon, 1, 2, 3…) */
+.ex-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .2rem 0 .9rem; }
+.ex-tab {
+  font-family: var(--font-mono); font-size: .78rem; text-decoration: none;
+  padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft);
+}
+.ex-tab:hover { border-color: var(--accent); color: var(--ink); }
+.ex-tab.is-done { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.ex-tab.is-current { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.practice-count { margin-left: auto; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-soft); }
+.practice-count.is-full { color: var(--good); }
+.practice-count + .lesson-done { margin-left: .4rem; }
+.tests-next { list-style: none; margin-top: .6rem; }
 .ex-prompt ul, .ex-prompt ol { padding-left: 1.3rem; }
 
 .py-actions { margin-top: .8rem; }

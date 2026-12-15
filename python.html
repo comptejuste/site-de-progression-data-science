@@ -49,6 +49,8 @@
               <h2 class="card-label" id="ex-label">Exercice</h2>
               <span class="py-status small" id="py-status">Python : chargement…</span>
             </div>
+            <!-- Onglets : exercice de la leçon, puis entraînement 1, 2, 3… -->
+            <nav class="ex-tabs" id="ex-tabs" aria-label="Exercices de la leçon" hidden></nav>
             <div class="ex-prompt" id="ex-prompt"></div>
 
             <!-- L'éditeur CodeMirror remplace ce textarea -->
@@ -92,6 +94,7 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.19/addon/edit/matchbrackets.js"></script>
 
   <script src="data/python-lecons.js"></script>
+  <script src="data/python-exercices.js"></script>
   <script src="js/lib/katex-render.js"></script>
   <script src="js/python.js"></script>
 </body>

@@ -50,6 +50,7 @@ const Work = {
   CREDIT: {
     maths: 15,     // un exercice marqué « Réussi » ou « À revoir »
     python: 20,    // une leçon dont tous les tests passent
+    pythonPractice: 10, // un exercice d'entraînement Python réussi
     article: 10,   // l'article d'anglais de la semaine lu
     note: 15,      // la note de la semaine écrite
     card: 1,       // une carte SES-HG révisée
