@@ -162,3 +162,14 @@ kbd {
   .lesson h2 { font-size: 1.35rem; }
   .CodeMirror { font-size: .85rem; }
 }
+
+/* Grand écran : la leçon à gauche, l'exercice à droite (il reste visible en défilant). */
+@media (min-width: 1400px) {
+  .lesson-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--gap);
+    align-items: start;
+  }
+  .lesson-main > .exercise-card { margin-top: 0; position: sticky; top: 1rem; }
+}

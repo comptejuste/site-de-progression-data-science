@@ -115,3 +115,16 @@
   .fc-question { font-size: 1.2rem; }
   .box-label { font-size: .6rem; }
 }
+
+/* ---------- Grand écran : liste | fiche | cartes du thème ---------- */
+.deck-cards { display: none; }
+@media (min-width: 1400px) {
+  .deck-layout { grid-template-columns: 250px minmax(0, 1fr) minmax(18rem, 24rem); }
+  .deck-fiche { max-width: none; font-size: 1.05rem; }
+  .deck-cards { display: block; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+.deck-q { margin: 0; padding-left: 1.3rem; }
+.deck-q li { padding: .35rem 0; border-bottom: 1px dashed var(--line); font-size: .9rem; }
+.deck-q li span:first-child { display: block; }
+.deck-box { font-family: var(--font-mono); font-size: .7rem; color: var(--subject); }
+.deck-box.new { color: var(--ink-soft); }

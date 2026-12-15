@@ -53,7 +53,19 @@
         </article>
       </section>
 
-      <div class="grid-2 dash-cols">
+      <!-- ===== Aujourd'hui : une liste courte, proposée chaque matin ===== -->
+      <!-- Sur grand écran : Aujourd'hui | Prochaines séances | Objectifs côte à côte -->
+      <div class="dash-row">
+      <section class="card today-card">
+        <div class="card-head">
+          <h2 class="card-label">Aujourd'hui, si tu travailles</h2>
+          <span class="small muted num" id="today-summary"></span>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="today-bar"></span></div>
+        <ul class="today-list" id="today-list"></ul>
+        <p class="small muted" id="today-hint"></p>
+      </section>
+
         <!-- ===== Prochaines tâches ===== -->
         <section class="card">
           <div class="card-head">
@@ -76,7 +88,7 @@
             <button class="btn" type="submit">Ajouter</button>
           </form>
         </section>
-      </div>
+      </div><!-- /.dash-row -->
 
       <!-- ===== Où j'en suis : un résumé de chaque section ===== -->
       <section class="card overview-card">
@@ -93,6 +105,7 @@
   <!-- Pour le résumé "Où j'en suis", on lit les données des autres pages. -->
   <script src="js/lib/leitner.js"></script>
   <script src="js/lib/grades.js"></script>
+  <script src="data/maths-exercices.js"></script>
   <script src="data/ses-hg.js"></script>
   <script src="data/python-lecons.js"></script>
   <script src="data/langues.js"></script>

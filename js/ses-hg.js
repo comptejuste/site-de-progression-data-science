@@ -77,6 +77,19 @@ const Fiches = {
       <div class="fiche-foot btn-row">
         <a class="btn btn-primary" href="#reviser/${deck.id}">Réviser les ${n} cartes de ce thème →</a>
       </div>`;
+
+    // Colonne de droite (grand écran) : les questions du thème et leur boîte.
+    // Les réponses restent cachées : c'est le principe des cartes.
+    const states = Leitner.all();
+    const aside = document.getElementById("deck-cards");
+    aside.dataset.subject = deck.subject;
+    aside.innerHTML = `
+      <p class="card-label">Les ${n} cartes de ce thème</p>
+      <ol class="deck-q">${cardsOf(deck).map(c => {
+        const st = states[c.id];
+        return `<li><span>${Utils.escape(c.q)}</span>
+          <span class="deck-box${st ? "" : " new"}">${st ? "boîte " + st.box : "nouvelle"}</span></li>`;
+      }).join("")}</ol>`;
   },
 };
 

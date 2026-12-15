@@ -206,9 +206,8 @@ function renderOverview() {
   const tiles = [];
 
   // Cartes SES-HG à revoir aujourd'hui (cartes du site + les tiennes).
-  const custom = Store.get("customCards", []);
-  const cardIds = [...SESHG_DECKS.flatMap(d => d.cards.map(c => c.id)), ...custom.map(c => c.id)];
-  const due = cardIds.filter(id => Leitner.isDue(id)).length;
+  const cardIds = seshgCardIds();
+  const due = seshgDueCount();
   const states = Leitner.all();
   const started = cardIds.filter(id => states[id]).length; // déjà vues au moins une fois
   tiles.push({
@@ -274,7 +273,167 @@ function renderOverview() {
     </a>`).join("");
 }
 
+/* =========================================================
+   5. AUJOURD'HUI
+   ---------------------------------------------------------
+   Chaque jour, au premier passage sur le tableau de bord,
+   le carnet propose une petite liste à partir de ton avancement.
+   Elle est enregistrée (section "todayPlan") pour ne pas changer
+   pendant la journée ; seules les séances du planning sont lues
+   en direct, au cas où tu en ajoutes une.
+
+   Une ligne se coche toute seule quand la chose est faite sur sa
+   page (exercice marqué « Réussi », leçon Python validée...).
+   Tu peux aussi la cocher à la main.
+   ========================================================= */
+const SESHG_PER_DAY = 10; // nombre de cartes proposées par jour
+
+function seshgCardIds() {
+  const custom = Store.get("customCards", []);
+  return [...SESHG_DECKS.flatMap(d => d.cards.map(c => c.id)), ...custom.map(c => c.id)];
+}
+function seshgDueCount() {
+  return seshgCardIds().filter(id => Leitner.isDue(id)).length;
+}
+
+/** Construit les propositions du jour. Chaque élément a une clé unique. */
+function buildTodayItems() {
+  const items = [];
+
+  // Maths : un exercice "à revoir" d'abord, sinon le premier pas encore réussi.
+  const status = Store.get("mathsExercises", {});
+  const ex = MATHS_EXERCICES.find(e => status[e.id] === "revoir") || MATHS_EXERCICES.find(e => !status[e.id]);
+  if (ex) items.push({ key: "maths:" + ex.id, kind: "maths", ref: ex.id, chapter: ex.chapter, minutes: 15,
+    label: `Maths : exercice « ${ex.title} »${status[ex.id] === "revoir" ? " (à revoir)" : ""}` });
+
+  // Python : la prochaine leçon pas encore réussie.
+  const py = Store.get("python", { codes: {}, done: {} }).done;
+  const lesson = PYTHON_LESSONS.find(l => !py[l.id]);
+  if (lesson) items.push({ key: "python:" + lesson.id, kind: "python", ref: lesson.id, minutes: 20,
+    label: `Python : leçon « ${lesson.title} »` });
+
+  // SES-HG : quelques cartes, s'il y en a à revoir.
+  const due = seshgDueCount();
+  if (due) items.push({ key: "cards", kind: "cards", base: due, target: Math.min(SESHG_PER_DAY, due), minutes: 10,
+    label: `SES & HG : réviser ${Math.min(SESHG_PER_DAY, due)} cartes` });
+
+  // Langues : l'article d'abord ; une fois lu, la note de la semaine.
+  const wk = Utils.isoWeekKey();
+  const lang = Store.get("langues", { read: {}, notes: {}, vocab: [] });
+  if (!lang.read[wk]) items.push({ key: "article:" + wk, kind: "article", ref: wk, minutes: 10,
+    label: "Anglais : lire l'article de la semaine" });
+  else if (!lang.notes[wk]) items.push({ key: "note:" + wk, kind: "note", ref: wk, minutes: 15,
+    label: "Français : écrire la note de la semaine" });
+
+  return items;
+}
+
+/** Le plan du jour : créé au premier passage de la journée, puis relu tel quel. */
+function todayPlan() {
+  const today = Utils.dayKey();
+  let plan = Store.get("todayPlan", null);
+  if (!plan || plan.date !== today) {
+    plan = { date: today, items: buildTodayItems(), manual: {} };
+    Store.set("todayPlan", plan);
+  }
+  return plan;
+}
+
+/** Fait ou pas ? On regarde l'état réel sur la page concernée. */
+function itemProgress(item) {
+  switch (item.kind) {
+    case "maths":
+      return { done: Store.get("mathsExercises", {})[item.ref] === "ok" };
+    case "python":
+      return { done: !!Store.get("python", { done: {} }).done[item.ref] };
+    case "cards": {
+      // Les cartes revues aujourd'hui ne sont plus "à revoir" : on compte la baisse.
+      const seen = Math.max(0, Math.min(item.target, item.base - seshgDueCount()));
+      return { done: seen >= item.target, extra: `${seen}/${item.target}` };
+    }
+    case "article":
+      return { done: !!Store.get("langues", { read: {} }).read[item.ref] };
+    case "note":
+      return { done: !!(Store.get("langues", { notes: {} }).notes[item.ref]) };
+    default:
+      return { done: false };
+  }
+}
+
+function itemHref(item) {
+  return {
+    maths: `maths.html#exercices/${item.chapter}/${item.ref}`,
+    python: `python.html#${item.ref}`,
+    cards: "ses-hg.html#reviser",
+    article: "langues.html",
+    note: "langues.html"
+  }[item.kind];
+}
+
+function renderToday() {
+  const plan = todayPlan();
+  const today = Utils.dayKey();
+
+  // Séances prévues aujourd'hui dans le planning (lues en direct).
+  const sessions = Work.all()
+    .filter(s => s.date === today && s.source !== "timer")
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  const rows = [
+    ...sessions.map(s => ({
+      key: "session:" + s.id, session: s, minutes: s.duration, href: "planning.html#planning",
+      label: `${s.start} · ${Work.subjectLabel(s.subject)}${s.title ? " : " + s.title : ""} (planning)`,
+      done: !!s.done
+    })),
+    ...plan.items.map(it => {
+      const p = itemProgress(it);
+      return { ...it, href: itemHref(it), auto: p.done, extra: p.extra, done: p.done || !!plan.manual[it.key] };
+    })
+  ];
+
+  const ul = document.getElementById("today-list");
+  if (!rows.length) {
+    ul.innerHTML = `<li class="muted">Rien à proposer : tout est à jour. Profites-en pour lancer un quiz de maths.</li>`;
+  } else {
+    ul.innerHTML = rows.map(r => `
+      <li class="${r.done ? "done" : ""}">
+        <input type="checkbox" data-key="${r.key}"${r.done ? " checked" : ""}${r.auto ? " disabled title=\"Coché automatiquement\"" : ""}
+               aria-label="${Utils.escape(r.label)} : fait">
+        <a href="${r.href}">${Utils.escape(r.label)}</a>
+        <span class="today-time num">${r.extra ? r.extra + " · " : ""}${Utils.formatMinutes(r.minutes)}</span>
+      </li>`).join("");
+  }
+
+  const done = rows.filter(r => r.done).length;
+  const left = rows.filter(r => !r.done).reduce((t, r) => t + r.minutes, 0);
+  document.getElementById("today-summary").textContent = rows.length
+    ? `${done}/${rows.length} · ${left ? "environ " + Utils.formatMinutes(left) + " restantes" : "terminé"}` : "";
+  document.getElementById("today-bar").style.width = rows.length ? (done / rows.length) * 100 + "%" : "0";
+  document.getElementById("today-hint").textContent = rows.length && done === rows.length
+    ? "Tout est fait pour aujourd'hui. Bien joué."
+    : "Clique sur une ligne pour y aller. Elle se coche toute seule quand c'est fait.";
+}
+
+// Cocher à la main : une séance du planning, ou une proposition du jour.
+document.getElementById("today-list").addEventListener("change", e => {
+  const key = e.target.dataset.key;
+  if (!key) return;
+  if (key.startsWith("session:")) {
+    Work.patch(key.slice(8), { done: e.target.checked });
+    renderStats();
+    renderUpcoming();
+  } else if (key.startsWith("article:")) {
+    // Même effet que le bouton « J'ai lu l'article » de la page Langues.
+    const wk = key.slice(8);
+    Store.update("langues", { read: {}, notes: {}, vocab: [] }, d => ({ ...d, read: { ...d.read, [wk]: Utils.dayKey() } }));
+  } else {
+    Store.update("todayPlan", null, plan => ({ ...plan, manual: { ...plan.manual, [key]: e.target.checked } }));
+  }
+  renderToday();
+});
+
 renderStats();
+renderToday();
 renderUpcoming();
 renderGoals();
 renderOverview();

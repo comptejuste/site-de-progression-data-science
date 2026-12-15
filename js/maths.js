@@ -40,10 +40,11 @@ function chipsHTML(selected, withAll) {
    ROUTEUR : lit l'adresse (#onglet/chapitre) et affiche
    ========================================================= */
 function readHash() {
-  const [tab, chapter] = location.hash.slice(1).split("/");
+  const [tab, chapter, target] = location.hash.slice(1).split("/");
   return {
     tab: ["fiches", "exercices", "quiz"].includes(tab) ? tab : "fiches",
     chapter: chapter || null,
+    target: target || null, // maths.html#exercices/calcul/cal-3 → va droit à l'exercice cal-3
   };
 }
 
@@ -56,7 +57,12 @@ function route() {
   document.querySelectorAll(".panel").forEach(p => (p.hidden = p.id !== "panel-" + tab));
 
   if (tab === "fiches") Fiches.render(chapter || "calcul");
-  if (tab === "exercices") Exercises.render(chapter || "all");
+  if (tab === "exercices") {
+    const { target } = readHash();
+    if (target) document.querySelector('input[name="level"][value="0"]').checked = true; // sinon le filtre de niveau pourrait le cacher
+    Exercises.render(chapter || "all");
+    if (target) Exercises.focus(target);
+  }
   if (tab === "quiz") Quiz.renderHistory();
 }
 
@@ -83,8 +89,43 @@ const Fiches = {
         <a class="btn" href="#quiz">Quiz</a>
       </div>`;
     renderMath(article);
+    this.renderAside(fiche);
+  },
+
+  /**
+   * Colonne de droite (grand écran) : le sommaire de la fiche
+   * et les exercices du chapitre avec ton avancement.
+   */
+  renderAside(fiche) {
+    const status = Store.get("mathsExercises", {});
+    const titles = [...document.querySelectorAll("#fiche h3")];
+    const exs = MATHS_EXERCICES.filter(e => e.chapter === fiche.id);
+    const ok = exs.filter(e => status[e.id] === "ok").length;
+    const mark = { ok: "✓", revoir: "↺" };
+
+    document.getElementById("fiche-aside").innerHTML = `
+      <div class="card">
+        <p class="card-label">Sommaire</p>
+        <ol class="toc">${titles.map((h, i) => `<li><button type="button" data-toc="${i}">${h.textContent}</button></li>`).join("")}</ol>
+      </div>
+      <div class="card">
+        <p class="card-label">Exercices · ${ok}/${exs.length} réussis</p>
+        <ul class="aside-ex">${exs.map(e => `
+          <li class="${status[e.id] ? "is-" + status[e.id] : ""}">
+            <span class="aside-mark">${mark[status[e.id]] || "○"}</span>
+            <a href="#exercices/${fiche.id}/${e.id}">${e.title}</a>
+            <span class="aside-level">${"●".repeat(e.level)}</span>
+          </li>`).join("")}
+        </ul>
+      </div>`;
   },
 };
+
+// Sommaire : on fait défiler jusqu'au titre (pas de lien #, l'adresse sert déjà aux onglets).
+document.getElementById("fiche-aside").addEventListener("click", e => {
+  const i = e.target.dataset.toc;
+  if (i !== undefined) document.querySelectorAll("#fiche h3")[i].scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 document.getElementById("fiche-chips").addEventListener("click", e => {
   const chip = e.target.closest(".chip");
@@ -141,6 +182,14 @@ const Exercises = {
     }).join("") || `<p class="muted">Aucun exercice pour ce filtre.</p>`;
 
     renderMath(box);
+  },
+
+  /** Fait défiler jusqu'à un exercice et le met en évidence (lien depuis le tableau de bord). */
+  focus(id) {
+    const card = document.querySelector(`.exercise[data-id="${id}"]`);
+    if (!card) return;
+    card.classList.add("is-target");
+    card.scrollIntoView({ block: "start" });
   },
 
   /** Clique sur "Réussi" ou "À revoir" ; recliquer sur le même bouton annule. */

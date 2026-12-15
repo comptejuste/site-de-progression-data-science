@@ -98,8 +98,10 @@
 
 /* ---------- Contenu principal ---------- */
 .main {
-  padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 4rem;
-  max-width: 1100px;
+  padding: 2.5rem clamp(1rem, 3vw, 3.5rem) 4rem;
+  /* Le contenu prend toute la largeur disponible. Au-delà de 1900px
+     (très grands écrans), on s'arrête pour que l'œil n'ait pas à trop voyager. */
+  max-width: 1900px;
   width: 100%;
 }
 
@@ -128,6 +130,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .stack > * + * { margin-top: var(--gap); }
+
+/* Page Réglages sur grand écran : les blocs sur deux colonnes. */
+@media (min-width: 1400px) {
+  .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+  .settings-grid > * + * { margin-top: 0; }
+}
 
 /* ---------- Téléphone et petite tablette ---------- */
 @media (max-width: 860px) {
