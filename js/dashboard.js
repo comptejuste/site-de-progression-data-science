@@ -7,6 +7,9 @@
    hebdomadaires lui appartiennent.
    ========================================================= */
 
+Work.backfill(); // compte une fois le temps des tâches finies avant le comptage auto
+
+
 const DEFAULT_WEEK_GOAL = 6; // heures par semaine, modifiable sur la page
 
 /* ---------- Date du jour ---------- */
@@ -376,7 +379,7 @@ function renderToday() {
 
   // Séances prévues aujourd'hui dans le planning (lues en direct).
   const sessions = Work.all()
-    .filter(s => s.date === today && s.source !== "timer")
+    .filter(s => s.date === today && s.source === "planning")
     .sort((a, b) => a.start.localeCompare(b.start));
 
   const rows = [
@@ -414,6 +417,18 @@ function renderToday() {
     : "Clique sur une ligne pour y aller. Elle se coche toute seule quand c'est fait.";
 }
 
+/* Cocher une proposition du jour compte son temps (voir Work.credit) ;
+   la décocher le retire. Même clé que sur la page de la tâche :
+   finir l'exercice ensuite ne le compte pas une 2e fois. */
+function creditItem(key, checked) {
+  const item = todayPlan().items.find(it => it.key === key);
+  if (!item) return;
+  const ref = item.kind === "cards" ? "cards:" + Utils.dayKey() : key;
+  const subject = { maths: "maths", python: "python", cards: "ses", article: "anglais", note: "francais" }[item.kind] || "autre";
+  if (checked) Work.credit(ref, { subject, minutes: item.minutes, title: item.label, by: "today" });
+  else Work.uncredit(ref, "today");
+}
+
 // Cocher à la main : une séance du planning, ou une proposition du jour.
 document.getElementById("today-list").addEventListener("change", e => {
   const key = e.target.dataset.key;
@@ -426,10 +441,13 @@ document.getElementById("today-list").addEventListener("change", e => {
     // Même effet que le bouton « J'ai lu l'article » de la page Langues.
     const wk = key.slice(8);
     Store.update("langues", { read: {}, notes: {}, vocab: [] }, d => ({ ...d, read: { ...d.read, [wk]: Utils.dayKey() } }));
+    creditItem(key, e.target.checked);
   } else {
     Store.update("todayPlan", null, plan => ({ ...plan, manual: { ...plan.manual, [key]: e.target.checked } }));
+    creditItem(key, e.target.checked);
   }
   renderToday();
+  renderStats();
 });
 
 renderStats();

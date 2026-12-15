@@ -5,6 +5,9 @@
    Les calculs (heures, série) sont dans js/lib/work.js.
    ========================================================= */
 
+Work.backfill(); // compte une fois le temps des tâches finies avant le comptage auto
+
+
 /* ---------- Listes de matières dans les <select> ---------- */
 function fillSubjectSelect(select, selected = "maths") {
   select.innerHTML = Object.entries(Work.SUBJECTS)
@@ -262,7 +265,7 @@ const Planning = (function () {
           <button class="session-del" data-action="delete" data-id="${s.id}" aria-label="Supprimer la séance">×</button>
         </div>
         <span class="session-subject">${subject.label}</span>
-        <span class="session-meta">${Utils.formatMinutes(s.duration)}${s.source === "timer" ? " · minuteur" : ""}</span>
+        <span class="session-meta">${Utils.formatMinutes(s.duration)}${s.source === "timer" ? " · minuteur" : s.source === "auto" ? " · auto" : ""}</span>
         ${s.title ? `<span class="session-title">${Utils.escape(s.title)}</span>` : ""}
       </div>`;
   }

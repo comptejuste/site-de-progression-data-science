@@ -11,8 +11,13 @@
        subject: "maths",      // une clé de Work.SUBJECTS
        title: "Exos fonctions",
        done: true,            // faite ? (c'est ce qui compte dans les heures)
-       source: "planning"     // "planning" ou "timer" (minuteur)
+       source: "planning"     // "planning", "timer" (minuteur) ou "auto"
      }
+
+   Les séances "auto" sont créées toutes seules quand tu finis un
+   exercice, une leçon, une lecture… (voir Work.credit plus bas).
+   Elles portent en plus un champ ref ("maths:cal-1") : une même
+   tâche ne compte donc qu'une fois, même si tu la recoches.
 
    Règles choisies :
    - heures travaillées = séances "done", qu'elles viennent du
@@ -38,6 +43,17 @@ const Work = {
   },
 
   DEFAULT_STREAK_MINUTES: 20,
+
+  /* Temps compté d'office pour chaque tâche finie (en minutes).
+     Ce sont des estimations : modifie-les si elles ne te
+     ressemblent pas. */
+  CREDIT: {
+    maths: 15,     // un exercice marqué « Réussi » ou « À revoir »
+    python: 20,    // une leçon dont tous les tests passent
+    article: 10,   // l'article d'anglais de la semaine lu
+    note: 15,      // la note de la semaine écrite
+    card: 1,       // une carte SES-HG révisée
+  },
 
   /* ---------- Lecture / écriture ---------- */
 
@@ -68,6 +84,87 @@ const Work = {
 
   streakThreshold() {
     return Store.get("settings", {}).streakMinutes || this.DEFAULT_STREAK_MINUTES;
+  },
+
+  /* ---------- Temps compté automatiquement ---------- */
+
+  /** Le minuteur tourne-t-il ? Dans ce cas, c'est lui qui mesure le temps. */
+  timerRunning() {
+    const t = Store.get("timer", null);
+    return !!(t && t.phase === "focus");
+  },
+
+  /**
+   * Compte le temps d'une tâche finie, une seule fois par tâche :
+   *   Work.credit("maths:cal-1", { subject: "maths", minutes: 15, title: "…" })
+   * Rien n'est ajouté si la tâche est déjà comptée, ou si le
+   * minuteur tourne (sinon le temps serait compté deux fois).
+   * `date` (facultatif) sert à rattraper une tâche faite un autre jour.
+   */
+  credit(ref, { subject, minutes, title = "", date, by } = {}) {
+    if (!minutes || this.all().some(s => s.ref === ref)) return;
+    if (!date && this.timerRunning()) return;
+    this.add({
+      date: date || Utils.dayKey(),
+      start: date ? "12:00" : new Date().toTimeString().slice(0, 5),
+      duration: minutes, subject, title, ref, source: "auto", done: true,
+      ...(by ? { by } : {}),
+    });
+  },
+
+  /**
+   * Retire le temps d'une tâche décochée. Avec `by`, seulement si
+   * c'est ce même endroit qui l'avait compté : décocher une ligne du
+   * tableau de bord n'efface pas un exercice vraiment marqué en maths.
+   */
+  uncredit(ref, by) {
+    Store.update("sessions", [], list => list.filter(s => s.ref !== ref || (by && s.by !== by)));
+  },
+
+  /**
+   * Ajoute des minutes à une séance auto qui grossit au fil de la
+   * journée (les cartes : 1 minute par carte révisée).
+   */
+  bump(ref, { subject, minutes, title = "" }) {
+    if (this.timerRunning()) return;
+    if (!this.all().some(s => s.ref === ref)) {
+      this.credit(ref, { subject, minutes, title });
+      return;
+    }
+    Store.update("sessions", [], list =>
+      list.map(s => (s.ref === ref ? { ...s, duration: s.duration + minutes } : s))
+    );
+  },
+
+  /**
+   * Rattrapage, une seule fois : les tâches finies AVANT que ce
+   * comptage existe reçoivent leur temps. Les exercices de maths
+   * ne gardent pas leur date : ils sont comptés aujourd'hui.
+   */
+  backfill() {
+    if (Store.get("workCreditsV1", false)) return;
+    const maths = Store.get("mathsExercises", {});
+    const exTitle = id => {
+      const ex = (window.MATHS_EXERCICES || []).find(e => e.id === id);
+      return ex ? ex.title : id;
+    };
+    for (const id of Object.keys(maths)) {
+      this.credit("maths:" + id, { subject: "maths", minutes: this.CREDIT.maths, title: exTitle(id), date: Utils.dayKey() });
+    }
+    const py = Store.get("python", { done: {} }).done || {};
+    for (const [id, day] of Object.entries(py)) {
+      const lesson = (window.PYTHON_LESSONS || []).find(l => l.id === id);
+      this.credit("python:" + id, { subject: "python", minutes: this.CREDIT.python, title: lesson ? lesson.title : "Leçon " + id, date: day });
+    }
+    const lang = Store.get("langues", { read: {}, notes: {} });
+    for (const [wk, day] of Object.entries(lang.read || {})) {
+      this.credit("article:" + wk, { subject: "anglais", minutes: this.CREDIT.article, title: "Article de la semaine", date: day });
+    }
+    for (const [wk, n] of Object.entries(lang.notes || {})) {
+      const day = n && n.updated ? Utils.dayKey(new Date(n.updated)) : Utils.dayKey();
+      this.credit("note:" + wk, { subject: "francais", minutes: this.CREDIT.note, title: "Note de la semaine", date: day });
+    }
+    Store.set("workCreditsV1", true);
   },
 
   /* ---------- Calculs ---------- */
@@ -150,3 +247,6 @@ const Work = {
       .slice(0, limit);
   },
 };
+
+// Rattrapage unique, une fois toutes les données de la page chargées.
+document.addEventListener("DOMContentLoaded", () => Work.backfill());

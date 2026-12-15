@@ -314,6 +314,7 @@ function showTests(res) {
       return p;
     });
     renderNav();
+    Work.credit("python:" + current.id, { subject: "python", minutes: Work.CREDIT.python, title: current.title });
     if (firstTime) Utils.toast("Leçon réussie ✓");
   }
 }

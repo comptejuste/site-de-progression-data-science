@@ -157,6 +157,8 @@ const Article = {
         if (read[wk]) delete read[wk]; else read[wk] = Utils.dayKey();
         return { ...d, read };
       });
+      if (getData().read[wk]) Work.credit("article:" + wk, { subject: "anglais", minutes: Work.CREDIT.article, title: "Article : " + a.title });
+      else Work.uncredit("article:" + wk);
       this.render();
     });
   }
@@ -274,6 +276,8 @@ const Note = {
       else delete notes[wk];
       return { ...d, notes };
     });
+    if (text.trim()) Work.credit("note:" + wk, { subject: "francais", minutes: Work.CREDIT.note, title: "Note de la semaine" });
+    else Work.uncredit("note:" + wk);
     document.getElementById("save-state").textContent = text.trim() ? "Enregistré" : "";
     PastNotes.render();
   },

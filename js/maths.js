@@ -199,6 +199,13 @@ const Exercises = {
       else s[id] = value;
       return s;
     });
+    // Temps de travail : l'exercice compte dès qu'il est marqué, et plus du tout si on annule.
+    if (Store.get("mathsExercises", {})[id]) {
+      const ex = MATHS_EXERCICES.find(e => e.id === id);
+      Work.credit("maths:" + id, { subject: "maths", minutes: Work.CREDIT.maths, title: ex ? ex.title : id });
+    } else {
+      Work.uncredit("maths:" + id);
+    }
   },
 };
 

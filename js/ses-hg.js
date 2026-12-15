@@ -222,6 +222,7 @@ const Review = {
     } else {
       Leitner.answer(id, knew);
     }
+    Work.bump("cards:" + Utils.dayKey(), { subject: "ses", minutes: Work.CREDIT.card, title: "Cartes SES & HG" });
     if (knew) {
       this.done++;
     } else {
