@@ -99,6 +99,22 @@
         </section>
       </div>
 
+      <!-- ============ IMPORT ÉCOLE DIRECTE ============ -->
+      <section class="card import-card" id="import-card">
+        <p class="card-label">Importer depuis École Directe</p>
+        <p class="hint">
+          Sur ordinateur, ouvre École Directe, page <strong>Notes</strong>, onglet <strong>Evaluations</strong>.
+          Fais une capture du tableau (<kbd>Windows</kbd> + <kbd>Maj</kbd> + <kbd>S</kbd>), puis reviens ici
+          et colle-la avec <kbd>Ctrl</kbd> + <kbd>V</kbd>. La capture est lue dans ton navigateur : elle n'est envoyée nulle part.
+        </p>
+        <label class="drop-zone" id="import-drop">
+          <input type="file" id="import-file" accept="image/*" class="sr-only">
+          <span>Colle ta capture (Ctrl + V), dépose-la ici, ou <u>clique pour choisir l'image</u></span>
+        </label>
+        <p class="import-status" id="import-status" role="status"></p>
+        <div id="import-review"></div>
+      </section>
+
       <!-- ============ ÉVOLUTION ============ -->
       <section class="card chart-card">
         <div class="chart-head">
@@ -133,6 +149,7 @@
   <script src="js/nav.js"></script>
   <script src="js/lib/dictee.js"></script>
   <script src="js/lib/grades.js"></script>
+  <script src="js/lib/ed-import.js"></script>
   <script src="js/notes.js"></script>
 </body>
 </html>

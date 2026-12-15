@@ -308,6 +308,233 @@ const Subjects = {
 
 
 /* =========================================================
+   6. IMPORT DEPUIS UNE CAPTURE D'ÉCOLE DIRECTE
+   ---------------------------------------------------------
+   La lecture de l'image est dans js/lib/ed-import.js.
+   Ici : on montre ce qui a été lu, tu corriges, et seulement
+   quand tu cliques sur « Importer », les notes sont ajoutées.
+   - Les notes déjà présentes dans le carnet (même matière,
+     même trimestre, même note, même barème, même coef) sont
+     décochées : renvoyer une capture n'ajoute pas de doublons.
+   - Le choix de matière que tu fais est retenu pour la fois
+     suivante (grades.importMap).
+   ========================================================= */
+const Import = {
+  groups: null,      // [{ edName, part, average, subject, grades: [{ value, outOf, coef, label, on, doubt, ns, dup }] }]
+  busy: false,
+
+  el: id => document.getElementById(id),
+  fmt: v => String(Math.round(v * 100) / 100).replace(".", ","),
+
+  async handle(file) {
+    if (!file || !file.type.startsWith("image/") || this.busy) return;
+    this.busy = true;
+    this.el("import-review").innerHTML = "";
+    this.el("import-card").classList.add("is-busy");
+    const status = this.el("import-status");
+    try {
+      const rows = await EDImport.read(file, msg => { status.textContent = msg; });
+      this.build(rows);
+      const n = this.groups.reduce((s, g) => s + g.grades.length, 0);
+      status.textContent = n
+        ? `${n} notes lues. Vérifie-les (surtout celles marquées « à vérifier »), puis importe.`
+        : "Je n'ai trouvé aucune note dans ce tableau.";
+      this.render();
+    } catch (err) {
+      status.textContent = err.message || "La lecture a échoué.";
+    } finally {
+      this.busy = false;
+      this.el("import-card").classList.remove("is-busy");
+    }
+  },
+
+  build(rows) {
+    const memory = Grades.data().importMap || {};
+    const subjects = Grades.subjects(view.level);
+    this.trimester = view.period !== "annee" ? view.period : Grades.guessTrimester(Utils.dayKey());
+    this.date = Utils.dayKey();
+    this.groups = rows.filter(r => r.grades.length).map(r => ({
+      edName: r.edName,
+      part: r.part,
+      average: r.average,
+      subject: EDImport.guessSubject(r.edName, subjects, memory),
+      grades: r.grades.map(g => ({
+        value: Number.isFinite(g.value) ? String(g.value).replace(".", ",") : "",
+        outOf: String(g.outOf), coef: String(g.coef).replace(".", ","),
+        label: r.part ? r.part.charAt(0) + r.part.slice(1).toLowerCase().replace(/ecrite/, "écrite") : "",
+        doubt: g.doubt, ns: g.ns, on: !g.ns
+      }))
+    }));
+    // Si les notes lues redonnent exactement la moyenne d'École Directe, elles sont justes :
+    // plus besoin de les signaler « à vérifier ».
+    this.groups.forEach(gr => { if (this.mine(gr) !== null && gr.average !== null && Math.abs(this.mine(gr) - gr.average) < 0.006) gr.grades.forEach(g => { g.doubt = false; }); });
+    this.markDuplicates();
+  },
+
+  /** Décoche ce qui est déjà dans le carnet (comptage : 2 fois 10/10 importés → 2 doublons max). */
+  markDuplicates() {
+    const left = new Map();
+    Grades.list(view.level, this.trimester).forEach(g => {
+      const k = `${g.subject}|${g.value}|${g.outOf}|${g.coef}`;
+      left.set(k, (left.get(k) || 0) + 1);
+    });
+    this.groups.forEach(gr => gr.grades.forEach(g => {
+      const k = `${gr.subject}|${readNumber(g.value)}|${readNumber(g.outOf)}|${readNumber(g.coef)}`;
+      const wasDup = g.dup;
+      g.dup = (left.get(k) || 0) > 0;
+      if (g.dup) { left.set(k, left.get(k) - 1); g.on = false; }
+      else if (wasDup) g.on = !g.ns;
+    }));
+  },
+
+  /** Moyenne des notes lues d'une ligne, pour la comparer à celle d'École Directe. */
+  mine(gr) {
+    const list = gr.grades.filter(g => !g.ns).map(g => ({ value: readNumber(g.value), outOf: readNumber(g.outOf), coef: readNumber(g.coef) }))
+      .filter(g => g.value !== null && g.outOf > 0 && g.coef > 0);
+    return list.length ? Grades.weighted(list) : null;
+  },
+
+  check(gr) {
+    const mine = this.mine(gr);
+    if (gr.average === null || mine === null) return "";
+    return Math.abs(mine - gr.average) < 0.06
+      ? `<span class="imp-ok">✓ même moyenne qu'École Directe (${this.fmt(gr.average)})</span>`
+      : `<span class="imp-warn">École Directe affiche ${this.fmt(gr.average)}, ces notes donnent ${this.fmt(mine)}. Une note a peut-être été mal lue (ou la moyenne d'École Directe n'est pas à jour).</span>`;
+  },
+
+  render() {
+    const box = this.el("import-review");
+    if (!this.groups || !this.groups.length) { box.innerHTML = ""; return; }
+    const subjects = Grades.subjects(view.level);
+    const levelName = LEVELS.find(l => l.id === view.level).name;
+    const options = gr => {
+      const list = subjects.includes(gr.subject) ? subjects : [...subjects, gr.subject];
+      return list.map(s => `<option value="${Utils.escape(s)}"${s === gr.subject ? " selected" : ""}>${Utils.escape(s)}${subjects.includes(s) ? "" : " (nouvelle matière)"}</option>`).join("");
+    };
+    const count = this.groups.reduce((s, g) => s + g.grades.filter(x => x.on).length, 0);
+    box.innerHTML = `
+      <div class="imp-head">
+        <span>Dans <strong>${levelName}</strong>,</span>
+        <label>trimestre <select id="imp-trim">${TRIMESTERS.map(t => `<option${t === this.trimester ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label>date <input type="date" id="imp-date" value="${this.date}"></label>
+      </div>
+      <p class="hint">École Directe n'affiche pas la date de chaque note sur ce tableau : elles seront toutes datées du jour choisi.</p>
+      ${this.groups.map((gr, gi) => `
+        <div class="imp-group">
+          <div class="imp-subject">
+            <span class="imp-ed">${Utils.escape(gr.edName)}${gr.part ? " · " + Utils.escape(gr.part) : ""}</span>
+            <span class="imp-arrow" aria-hidden="true">→</span>
+            <select data-g="${gi}" data-f="subject" aria-label="Matière du carnet pour ${Utils.escape(gr.edName)}">${options(gr)}</select>
+          </div>
+          <div class="imp-check" id="imp-check-${gi}">${this.check(gr)}</div>
+          ${gr.grades.map((g, i) => `
+            <div class="imp-row${g.on ? "" : " is-off"}">
+              <input type="checkbox" data-g="${gi}" data-i="${i}" data-f="on"${g.on ? " checked" : ""} aria-label="Importer cette note">
+              <input type="text" inputmode="decimal" class="imp-num" data-g="${gi}" data-i="${i}" data-f="value" value="${g.value}" aria-label="Note">
+              <span class="imp-sep">/</span>
+              <input type="text" inputmode="decimal" class="imp-num" data-g="${gi}" data-i="${i}" data-f="outOf" value="${g.outOf}" aria-label="Sur">
+              <span class="imp-sep">coef</span>
+              <input type="text" inputmode="decimal" class="imp-num" data-g="${gi}" data-i="${i}" data-f="coef" value="${g.coef}" aria-label="Coefficient">
+              <input type="text" class="imp-label" data-no-dictee data-g="${gi}" data-i="${i}" data-f="label" value="${Utils.escape(g.label)}" placeholder="intitulé (facultatif)" aria-label="Intitulé">
+              ${g.dup ? `<span class="badge">déjà dans le carnet</span>` : ""}
+              ${g.ns ? `<span class="badge">non significative</span>` : ""}
+              ${g.doubt && !g.dup ? `<span class="badge badge-warn">à vérifier</span>` : ""}
+            </div>`).join("")}
+        </div>`).join("")}
+      <div class="imp-actions">
+        <button class="btn btn-primary" id="imp-go"${count ? "" : " disabled"}>Importer ${count} note${count > 1 ? "s" : ""}</button>
+        <button class="btn btn-ghost" id="imp-cancel">Annuler</button>
+        <p class="form-error" id="imp-error" role="alert"></p>
+      </div>`;
+  },
+
+  /** Une modification dans le tableau : on met à jour l'état (sans tout redessiner pendant la frappe). */
+  edit(e) {
+    const t = e.target, f = t.dataset.f;
+    if (!f || !this.groups) return;
+    const gr = this.groups[t.dataset.g];
+    if (f === "subject") {
+      gr.subject = t.value;
+      this.markDuplicates();
+      this.render();
+      return;
+    }
+    const g = gr.grades[t.dataset.i];
+    if (f === "on") {
+      g.on = t.checked;
+      t.closest(".imp-row").classList.toggle("is-off", !g.on);
+      const n = this.groups.reduce((s, x) => s + x.grades.filter(y => y.on).length, 0);
+      this.el("imp-go").textContent = `Importer ${n} note${n > 1 ? "s" : ""}`;
+      this.el("imp-go").disabled = !n;
+      return;
+    }
+    g[f] = t.value;
+    this.el("imp-check-" + t.dataset.g).innerHTML = this.check(gr);
+  },
+
+  commit() {
+    const err = this.el("imp-error");
+    const date = this.el("imp-date").value;
+    if (!date) { err.textContent = "Choisis une date."; return; }
+    const todo = [];
+    for (const gr of this.groups) {
+      for (const g of gr.grades.filter(x => x.on)) {
+        const value = readNumber(g.value), outOf = readNumber(g.outOf), coef = readNumber(g.coef);
+        if (outOf === null || outOf <= 0 || value === null || value < 0 || value > outOf || coef === null || coef <= 0) {
+          err.textContent = `${gr.subject} : la note « ${g.value || "?"} / ${g.outOf} » n'est pas valable. Corrige-la ou décoche-la.`;
+          return;
+        }
+        todo.push({ level: view.level, trimester: this.trimester, subject: gr.subject, value, outOf, coef, date, label: g.label.trim() });
+      }
+    }
+    // Nouvelles matières, puis souvenir des choix de matière, puis les notes.
+    Grades.update(d => {
+      const subjects = d.subjects[view.level] || [];
+      const added = [...new Set(todo.map(g => g.subject))].filter(s => !subjects.includes(s));
+      const importMap = { ...(d.importMap || {}) };
+      this.groups.forEach(gr => { importMap[gr.edName] = gr.subject; });
+      return { ...d, importMap, subjects: { ...d.subjects, [view.level]: [...subjects, ...added] } };
+    });
+    todo.forEach(g => Grades.add(g));
+    this.groups = null;
+    this.el("import-review").innerHTML = "";
+    this.el("import-status").textContent = `✓ ${todo.length} note${todo.length > 1 ? "s" : ""} importée${todo.length > 1 ? "s" : ""} en ${this.trimester}.`;
+    renderAll();
+  },
+
+  init() {
+    const drop = this.el("import-drop");
+    this.el("import-file").addEventListener("change", e => { this.handle(e.target.files[0]); e.target.value = ""; });
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("is-over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+    drop.addEventListener("drop", e => {
+      e.preventDefault(); drop.classList.remove("is-over");
+      this.handle(e.dataTransfer.files[0]);
+    });
+    // Ctrl+V n'importe où sur la page, si le presse-papiers contient une image.
+    document.addEventListener("paste", e => {
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (!item) return;
+      e.preventDefault();
+      this.el("import-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      this.handle(item.getAsFile());
+    });
+    const review = this.el("import-review");
+    review.addEventListener("input", e => { if (e.target.type !== "checkbox" && e.target.tagName !== "SELECT") this.edit(e); });
+    review.addEventListener("change", e => {
+      if (e.target.id === "imp-trim") { this.trimester = e.target.value; this.markDuplicates(); this.render(); return; }
+      if (e.target.id === "imp-date") { this.date = e.target.value; return; }
+      if (e.target.type === "checkbox" || e.target.tagName === "SELECT") this.edit(e);
+    });
+    review.addEventListener("click", e => {
+      if (e.target.id === "imp-go") this.commit();
+      if (e.target.id === "imp-cancel") { this.groups = null; review.innerHTML = ""; this.el("import-status").textContent = ""; }
+    });
+  }
+};
+
+
+/* =========================================================
    AFFICHAGE GÉNÉRAL ET NAVIGATION
    ========================================================= */
 function renderAll() {
@@ -327,6 +554,7 @@ function route() {
   saveView();
   Form.syncTrimester();
   renderAll();
+  if (Import.groups) { Import.markDuplicates(); Import.render(); }
 }
 
 document.getElementById("period").addEventListener("change", e => {
@@ -339,5 +567,6 @@ window.addEventListener("hashchange", route);
 
 Form.init();
 Subjects.init();
+Import.init();
 if (!location.hash) history.replaceState(null, "", "#" + view.level); // on rouvre la dernière année vue
 route();

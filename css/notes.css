@@ -86,3 +86,37 @@
 @media (max-width: 480px) {
   .period-picker .long { display: none; }
 }
+
+/* ---------- Import depuis une capture d'École Directe ---------- */
+.import-card kbd { font-size: .8em; padding: 0 .3em; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.drop-zone {
+  display: block; margin-top: .8rem; padding: 1.4rem 1rem;
+  border: 2px dashed var(--line); border-radius: var(--radius);
+  text-align: center; color: var(--ink-soft); cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.drop-zone:hover, .drop-zone.is-over, .drop-zone:focus-within { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.import-card.is-busy .drop-zone { opacity: .5; pointer-events: none; }
+.import-status { margin: .7rem 0 0; font-size: .92rem; }
+.import-status:empty { display: none; }
+
+.imp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
+.imp-head label { display: flex; align-items: center; gap: .4rem; }
+.imp-head select, .imp-head input { width: auto; }
+.imp-group { border-top: 1px solid var(--line); padding: .8rem 0 .4rem; }
+.imp-subject { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.imp-ed { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
+.imp-arrow { color: var(--ink-soft); }
+.imp-subject select { width: auto; min-width: 12rem; }
+.imp-check { font-size: .85rem; margin: .3rem 0 .4rem; }
+.imp-check:empty { display: none; }
+.imp-ok { color: var(--good); }
+.imp-warn { color: var(--warn); }
+.imp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .25rem 0; }
+.imp-row.is-off > :not(input[type="checkbox"]) { opacity: .45; }
+.imp-row input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.imp-num { width: 4.2rem !important; text-align: right; padding: .3rem .45rem !important; }
+.imp-sep { color: var(--ink-soft); font-size: .85rem; }
+.imp-label { flex: 1 1 10rem; width: auto !important; padding: .3rem .5rem !important; }
+.imp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.imp-actions .form-error { flex-basis: 100%; margin: 0; }
