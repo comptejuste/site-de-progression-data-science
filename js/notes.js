@@ -70,81 +70,120 @@ function renderAverages() {
 
 
 /* =========================================================
-   2. COURBE (SVG écrit à la main)
-   Principe : on convertit chaque date en position x et chaque
-   moyenne en position y, puis on relie les points par un <path>.
+   2. COURBE D'ÉVOLUTION (SVG dessiné "à la main")
+   ---------------------------------------------------------
+   Axe horizontal : les notes dans l'ordre (pas les dates, car
+   des notes importées ensemble ont la même date). L'année est
+   découpée en bandes T1, T2, T3.
+   Axe vertical : la moyenne du trimestre juste après chaque note.
+   La ligne repart à chaque trimestre, comme sur le bulletin.
+   Pour une matière, chaque note est aussi un point (plus gros
+   si le coefficient est fort).
    ========================================================= */
 const Chart = {
+  /** Courbe lisse qui passe par tous les points sans dépasser (méthode "monotone"). */
+  smooth(pts) {
+    if (pts.length < 3) return pts.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join(" ");
+    const n = pts.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+    m.push(d[0]);
+    for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
+    m.push(d[n - 2]);
+    let path = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], h = (x1 - x0) / 3;
+      path += ` C${(x0 + h).toFixed(1)} ${(y0 + m[i] * h).toFixed(1)} ${(x1 - h).toFixed(1)} ${(y1 - m[i + 1] * h).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    return path;
+  },
+
   render() {
     const el = document.getElementById("chart");
-    const select = document.getElementById("chart-subject");
-    const subject = select.value || null; // "" = moyenne générale
-    const level = view.level;
-    const series = Grades.runningAverage(level, subject);
-    const dots = subject ? Grades.list(level).filter(g => g.subject === subject) : [];
+    const subject = document.getElementById("chart-subject").value || null; // "" = moyenne générale
+    const series = Grades.timeline(view.level, subject);
 
     document.getElementById("chart-legend").textContent = subject
-      ? `Ligne : ta moyenne en ${subject} depuis la rentrée. Points creux : chaque note, ramenée sur 20.`
-      : "Ligne : ta moyenne générale depuis la rentrée, recalculée après chaque note.";
+      ? `Ligne : ta moyenne en ${subject} sur le trimestre, après chaque note. Points : chaque note ramenée sur 20 (plus gros = coefficient plus fort).`
+      : "Ligne : ta moyenne générale sur le trimestre, recalculée après chaque note. Les notes sont rangées dans l'ordre, pas à leur date exacte.";
 
     if (!series.length) {
       el.innerHTML = `<p class="chart-empty">Pas encore de note ${subject ? "dans cette matière" : "cette année"} : la courbe apparaîtra dès la première.</p>`;
       return;
     }
 
-    // --- Dimensions : on dessine à la taille réelle, pour garder un texte lisible sur téléphone.
+    // --- Dimensions réelles, pour un texte lisible sur téléphone.
     const W = Math.max(280, el.clientWidth);
-    const H = 240;
-    const m = { top: 14, right: 14, bottom: 30, left: 34 }; // marges pour les graduations
+    const H = 280;
+    const m = { top: 30, right: 54, bottom: 16, left: 34 };
+    const n = series.length;
+    const slot = (W - m.left - m.right) / n;                   // place réservée à chaque note
+    const x = i => m.left + slot * (i + 0.5);
 
-    // --- Échelle horizontale : du premier au dernier jour avec une note.
-    const days = series.map(p => Utils.parseDay(p.date).getTime());
-    let x0 = Math.min(...days), x1 = Math.max(...days);
-    if (x1 - x0 < 14 * 86400000) { x0 -= 7 * 86400000; x1 += 7 * 86400000; } // évite une courbe écrasée
-    const x = t => m.left + ((t - x0) / (x1 - x0)) * (W - m.left - m.right);
-    // --- Échelle verticale : 0 en bas, 20 en haut (en SVG, y grandit vers le bas).
-    const y = v => m.top + (1 - v / 20) * (H - m.top - m.bottom);
+    // --- Échelle verticale : on zoome sur la zone utile (par paliers de 5), 20 en haut.
+    const values = series.map(p => p.avg).concat(subject ? series.map(p => Grades.on20(p.grade)) : []);
+    const yMin = Math.max(0, Math.min(10, Math.floor((Math.min(...values) - 0.5) / 5) * 5));
+    const y = v => m.top + (1 - (v - yMin) / (20 - yMin)) * (H - m.top - m.bottom);
 
-    let svg = "";
+    let svg = `<defs><linearGradient id="avg-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="fill-top"/><stop offset="1" class="fill-bottom"/></linearGradient></defs>`;
 
-    // Lignes horizontales tous les 5 points, la ligne des 10 un peu plus marquée.
-    for (const v of [0, 5, 10, 15, 20]) {
-      svg += `<line class="grid-line${v === 10 ? " ten" : ""}" x1="${m.left}" x2="${W - m.right}" y1="${y(v)}" y2="${y(v)}"/>`;
-      svg += `<text class="axis" x="${m.left - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-    }
-
-    // Un repère au 1er de chaque mois (en sautant des mois si l'écran est étroit).
-    const months = [];
-    for (let d = new Date(new Date(x0).getFullYear(), new Date(x0).getMonth() + 1, 1, 12); d.getTime() <= x1; d.setMonth(d.getMonth() + 1)) {
-      months.push(new Date(d));
-    }
-    const step = Math.ceil(months.length / Math.max(1, Math.floor((W - m.left) / 60)));
-    months.forEach((d, i) => {
-      if (i % step) return;
-      const px = x(d.getTime());
-      svg += `<line class="month-tick" x1="${px}" x2="${px}" y1="${m.top}" y2="${H - m.bottom}"/>`;
-      svg += `<text class="axis" x="${px}" y="${H - m.bottom + 18}" text-anchor="middle">${d.toLocaleDateString("fr-FR", { month: "short" })}</text>`;
+    // Bandes des trimestres.
+    TRIMESTERS.forEach((t, k) => {
+      const idx = series.map((p, i) => p.trimester === t ? i : -1).filter(i => i >= 0);
+      if (!idx.length) return;
+      const xa = m.left + slot * idx[0], xb = m.left + slot * (idx[idx.length - 1] + 1);
+      svg += `<rect class="band${k % 2 ? " odd" : ""}" x="${xa}" y="${m.top - 22}" width="${xb - xa}" height="${H - m.top - m.bottom + 22}" rx="6"/>`;
+      svg += `<text class="band-label" x="${xa + 8}" y="${m.top - 8}">${t}</text>`;
     });
+
+    // Lignes horizontales.
+    for (let v = yMin; v <= 20; v += (20 - yMin) > 10 ? 5 : 2.5) {
+      svg += `<line class="grid-line${v === 10 ? " ten" : ""}" x1="${m.left}" x2="${W - m.right}" y1="${y(v)}" y2="${y(v)}"/>`;
+      svg += `<text class="axis" x="${m.left - 8}" y="${y(v) + 4}" text-anchor="end">${String(v).replace(".", ",")}</text>`;
+    }
 
     // Notes individuelles (seulement pour une matière).
-    for (const g of dots) {
-      const v = Grades.on20(g);
-      svg += `<circle class="grade-dot" cx="${x(Utils.parseDay(g.date).getTime())}" cy="${y(v)}" r="4">
-        <title>${Utils.escape(g.label || "Note")} · ${Utils.parseDay(g.date).toLocaleDateString("fr-FR")} · ${Grades.format(v)}/20</title></circle>`;
+    if (subject) {
+      series.forEach((p, i) => {
+        const g = p.grade, v = Grades.on20(g);
+        const r = Math.min(7, Math.max(3, 3 + 2.2 * Math.log2(1 + g.coef)));
+        svg += `<circle class="grade-dot" cx="${x(i)}" cy="${y(v)}" r="${r.toFixed(1)}">
+          <title>${Utils.escape(g.label || "Note")} : ${this.num(g.value)}/${this.num(g.outOf)} (${Grades.format(v)}/20), coef ${this.num(g.coef)}</title></circle>`;
+      });
     }
 
-    // La courbe : "M" = se placer au premier point, "L" = tracer jusqu'au suivant.
-    const pts = series.map(p => [x(Utils.parseDay(p.date).getTime()), y(p.value)]);
-    svg += `<path class="avg-line" d="${pts.map(([px, py], i) => (i ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1)).join(" ")}"/>`;
-    series.forEach((p, i) => {
-      svg += `<circle class="avg-dot" cx="${pts[i][0]}" cy="${pts[i][1]}" r="3.5">
-        <title>${Utils.parseDay(p.date).toLocaleDateString("fr-FR")} · moyenne ${Grades.format(p.value)}</title></circle>`;
+    // Une courbe par trimestre, avec une aire colorée dessous.
+    TRIMESTERS.forEach(t => {
+      const idx = series.map((p, i) => p.trimester === t ? i : -1).filter(i => i >= 0);
+      if (!idx.length) return;
+      const pts = idx.map(i => [x(i), y(series[i].avg)]);
+      if (pts.length === 1) pts.unshift([pts[0][0] - slot * 0.4, pts[0][1]]);   // une seule note : petit trait
+      const line = this.smooth(pts);
+      const base = y(yMin);
+      svg += `<path class="avg-area" d="${line} L${pts[pts.length - 1][0].toFixed(1)} ${base} L${pts[0][0].toFixed(1)} ${base} Z"/>`;
+      svg += `<path class="avg-line" d="${line}"/>`;
+      // Valeur finale du trimestre, au bout de la courbe.
+      const last = series[idx[idx.length - 1]], lx = x(idx[idx.length - 1]), ly = y(last.avg);
+      svg += `<circle class="avg-end" cx="${lx}" cy="${ly}" r="4.5"><title>Moyenne ${t} : ${Grades.format(last.avg)}</title></circle>`;
+      // Le dernier trimestre a son chiffre à droite ; les autres, au-dessus du point (pour ne pas chevaucher le suivant).
+      const isLast = idx[idx.length - 1] === n - 1;
+      svg += isLast
+        ? `<text class="end-label" x="${lx + 8}" y="${ly + 4}">${Grades.format(last.avg)}</text>`
+        : `<text class="end-label" x="${lx}" y="${ly - 10}" text-anchor="end">${Grades.format(last.avg)}</text>`;
     });
 
-    const last = series[series.length - 1];
+    // Zones de survol invisibles : la moyenne après chaque note.
+    series.forEach((p, i) => {
+      svg += `<rect class="hover" x="${m.left + slot * i}" y="${m.top}" width="${slot}" height="${H - m.top - m.bottom}">
+        <title>${p.trimester} · après ${Utils.escape(p.grade.subject)} ${this.num(p.grade.value)}/${this.num(p.grade.outOf)} : moyenne ${Grades.format(p.avg)}</title></rect>`;
+    });
+
+    const last = series[n - 1];
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="Évolution de la moyenne ${subject ? "en " + Utils.escape(subject) : "générale"} : ${Grades.format(series[0].value)} au début, ${Grades.format(last.value)} aujourd'hui">${svg}</svg>`;
+      aria-label="Évolution de la moyenne ${subject ? "en " + Utils.escape(subject) : "générale"} : ${Grades.format(last.avg)} en ${last.trimester}">${svg}</svg>`;
   },
+
+  num: v => String(Math.round(v * 100) / 100).replace(".", ","),
 
   fillSelect() {
     const select = document.getElementById("chart-subject");

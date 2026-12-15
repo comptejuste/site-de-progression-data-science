@@ -94,21 +94,41 @@ const Grades = {
   },
 
   /**
-   * Moyenne "cumulée" jour après jour, pour la courbe :
-   * à chaque date où il y a une note, moyenne de toutes les notes
-   * reçues depuis le début de l'année (matière par matière, puis générale).
-   * subject = null → moyenne générale.
+   * Toutes les notes de l'année « dans l'ordre », pour la courbe, avec la moyenne
+   * du trimestre juste après chaque note (subject = null → moyenne générale).
+   *
+   * Problème : des notes importées en une fois ont toutes la même date.
+   * On ne sait pas dans quel ordre exact elles sont tombées d'une matière à
+   * l'autre, mais on sait l'ordre DANS chaque matière (celui d'École Directe).
+   * Pour un même jour, on répartit donc chaque matière régulièrement :
+   * la 1re note de maths sur 8 se place à 1/16, la 1re de SNT (seule) à 1/2…
+   * On n'invente aucune date : on choisit seulement un ordre raisonnable.
    */
-  runningAverage(level, subject) {
-    const all = this.list(level).filter(g => !subject || g.subject === subject);
-    const dates = [...new Set(all.map(g => g.date))];
-    return dates.map(date => {
-      const sofar = all.filter(g => g.date <= date);
-      const value = subject
-        ? this.weighted(sofar)
-        : this.mean([...new Set(sofar.map(g => g.subject))].map(s => this.weighted(sofar.filter(g => g.subject === s))));
-      return { date, value };
-    });
+  timeline(level, subject) {
+    const all = this.data().grades.filter(g => g.level === level && (!subject || g.subject === subject));
+    const out = [];
+    for (const t of TRIMESTERS) {
+      const inT = all.filter(g => g.trimester === t);
+      const dates = [...new Set(inT.map(g => g.date))].sort();
+      const ordered = [];
+      dates.forEach(date => {
+        const day = inT.filter(g => g.date === date);
+        const pos = new Map();
+        [...new Set(day.map(g => g.subject))].forEach(s => {
+          const list = day.filter(g => g.subject === s);
+          list.forEach((g, i) => pos.set(g, (i + 0.5) / list.length));
+        });
+        ordered.push(...day.slice().sort((a, b) => pos.get(a) - pos.get(b)));   // tri stable
+      });
+      ordered.forEach((g, i) => {
+        const sofar = ordered.slice(0, i + 1);
+        const avg = subject
+          ? this.weighted(sofar)
+          : this.mean([...new Set(sofar.map(x => x.subject))].map(s => this.weighted(sofar.filter(x => x.subject === s))));
+        out.push({ grade: g, trimester: t, avg });
+      });
+    }
+    return out;
   },
 
   /** Trimestre probable d'après la date (modifiable dans le formulaire). */

@@ -59,13 +59,21 @@
 .chart-empty { padding: 2.5rem 1rem; text-align: center; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: var(--radius); }
 
 /* Les couleurs viennent des variables du thème : la courbe suit le mode sombre toute seule. */
+.chart .band        { fill: var(--paper-2); opacity: .55; }
+.chart .band.odd    { opacity: .9; }
+.chart .band-label  { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; }
 .chart .grid-line   { stroke: var(--line); stroke-width: 1; }
 .chart .grid-line.ten { stroke: var(--ink-soft); stroke-dasharray: 4 4; }
-.chart .month-tick  { stroke: var(--line); stroke-dasharray: 2 4; }
 .chart .axis        { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
+.chart .fill-top    { stop-color: var(--accent); stop-opacity: .22; }
+.chart .fill-bottom { stop-color: var(--accent); stop-opacity: 0; }
+.chart .avg-area    { fill: url(#avg-fill); }
 .chart .avg-line    { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.chart .avg-dot     { fill: var(--accent); }
+.chart .avg-end     { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .end-label   { fill: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
 .chart .grade-dot   { fill: var(--card); stroke: var(--ink-soft); stroke-width: 1.5; }
+.chart .hover       { fill: transparent; }
+.chart .hover:hover { fill: var(--ink); opacity: .025; }
 
 /* ---------- Liste des notes ---------- */
 .table-scroll { overflow-x: auto; }
