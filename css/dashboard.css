@@ -1,0 +1,163 @@
+/* =========================================================
+   dashboard.css — styles propres au tableau de bord
+   ========================================================= */
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+/* Barre de progression vers l'objectif hebdomadaire. */
+.progress {
+  height: 6px;
+  background: var(--paper-2);
+  border-radius: 3px;
+  margin: 1rem 0 .6rem;
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .4s ease;
+}
+
+/* Petit champ numérique intégré dans une phrase. */
+.inline-num {
+  width: 4.2rem !important;
+  padding: .1rem .3rem !important;
+  font-family: var(--font-mono);
+  display: inline-block;
+}
+
+/* ---------- Histogramme de la semaine ---------- */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .4rem;
+  align-items: end;
+  height: 7rem;
+}
+.bars-legend { margin: .6rem 0 0; }
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  gap: .25rem;
+}
+/* Zone où monte la barre. --th (réglé en JS) place la ligne du seuil de la série. */
+.bar-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.bar-track::after {
+  content: "";
+  position: absolute;
+  left: -.2rem; right: -.2rem;
+  bottom: var(--th, 0);
+  border-top: 1px dashed var(--warn);
+  opacity: .7;
+}
+.bar-fill {
+  width: 100%;
+  max-width: 1.6rem;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;          /* un jour à 0 reste visible comme un trait */
+}
+.bar.is-empty .bar-fill { background: var(--line); }
+.bar.is-future .bar-fill { background: transparent; }
+.bar.is-today .bar-day { color: var(--accent); font-weight: 600; }
+.bar-day { font-family: var(--font-mono); font-size: .68rem; color: var(--ink-soft); }
+
+/* ---------- Colonnes du bas ---------- */
+.card-head { display: flex; justify-content: space-between; align-items: baseline; }
+
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task-list li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: .75rem;
+  padding: .55rem 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: baseline;
+}
+.task-when { font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft); }
+.task-what { border-left: 3px solid var(--subject-color, var(--line)); padding-left: .6rem; }
+.task-late .task-when { color: var(--warn); }
+
+/* Objectifs groupés par échéance. */
+.goal-group h3 {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+  margin: 1rem 0 .3rem;
+}
+.goal-group:first-child h3 { margin-top: 0; }
+.goal {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .3rem 0;
+}
+.goal input { margin-top: .3rem; accent-color: var(--accent); width: 1rem; height: 1rem; flex-shrink: 0; }
+.goal label { flex: 1; cursor: pointer; }
+.goal.is-done label { color: var(--ink-soft); text-decoration: line-through; }
+.goal button {
+  border: 0; background: none; color: var(--ink-soft);
+  cursor: pointer; font-size: 1rem; opacity: .5;
+}
+.goal:hover button, .goal button:focus-visible { opacity: 1; }
+.goal button:hover { color: var(--bad); }
+
+.goal-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats > :last-child { grid-column: 1 / -1; }
+  .goal-form { grid-template-columns: 1fr 1fr; }
+  .goal-form input { grid-column: 1 / -1; }
+  .goal button { opacity: 1; }  /* pas de survol sur téléphone */
+}
+
+/* ---------- Où j'en suis : une tuile par section ---------- */
+.overview-card { margin-top: var(--gap); }
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: .8rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s;
+}
+.tile:hover { border-color: var(--accent); }
+.tile-label { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.tile-value { font-size: 1.6rem; font-weight: 500; color: var(--accent); }
+.tile-value small { font-size: .85rem; color: var(--ink-soft); margin-left: .3rem; font-family: var(--font-text); font-weight: 400; }
+.tile-note { font-size: .85rem; color: var(--ink-soft); line-height: 1.35; }

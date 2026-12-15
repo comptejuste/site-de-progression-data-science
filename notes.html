@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes notes · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/notes.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="notes">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 05 — mes notes</p>
+        <h1>Mes notes</h1>
+        <p class="lead">
+          Entre tes notes au fil de l'eau : le carnet calcule tes moyennes et trace leur évolution.
+          Pour les dossiers de prépa, ce sont surtout la première et la terminale qui comptent.
+        </p>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <a class="tab" role="tab" href="#seconde" data-level="seconde">Seconde</a>
+        <a class="tab" role="tab" href="#premiere" data-level="premiere">Première</a>
+        <a class="tab" role="tab" href="#terminale" data-level="terminale">Terminale</a>
+      </div>
+
+      <fieldset class="segmented period-picker" id="period">
+        <legend class="sr-only">Période</legend>
+        <label><input type="radio" name="period" value="T1"><span>T<span class="long">rimestre </span>1</span></label>
+        <label><input type="radio" name="period" value="T2"><span>T<span class="long">rimestre </span>2</span></label>
+        <label><input type="radio" name="period" value="T3"><span>T<span class="long">rimestre </span>3</span></label>
+        <label><input type="radio" name="period" value="annee"><span>Année</span></label>
+      </fieldset>
+
+      <div class="notes-layout">
+        <!-- ============ MOYENNES ============ -->
+        <section class="card">
+          <p class="card-label">Moyennes · <span id="period-label"></span></p>
+          <div class="general">
+            <span class="general-value num" id="general-avg">—</span>
+            <span class="general-unit">/20 de moyenne générale</span>
+          </div>
+          <p class="hint" id="general-hint"></p>
+          <table class="avg-table">
+            <thead><tr><th>Matière</th><th class="num">Moyenne</th><th class="bar-col"><span class="sr-only">Barre</span></th><th class="num">Évol.</th></tr></thead>
+            <tbody id="avg-body"></tbody>
+          </table>
+        </section>
+
+        <!-- ============ AJOUTER UNE NOTE ============ -->
+        <section class="card">
+          <p class="card-label">Ajouter une note</p>
+          <form id="grade-form" class="grade-form">
+            <div class="field span-2">
+              <label for="g-subject">Matière</label>
+              <select id="g-subject" required></select>
+            </div>
+            <div class="field">
+              <label for="g-value">Note</label>
+              <input type="text" inputmode="decimal" id="g-value" placeholder="14,5" required>
+            </div>
+            <div class="field">
+              <label for="g-out">Sur</label>
+              <input type="text" inputmode="decimal" id="g-out" value="20" required>
+            </div>
+            <div class="field">
+              <label for="g-coef">Coefficient</label>
+              <input type="text" inputmode="decimal" id="g-coef" value="1" required>
+            </div>
+            <div class="field">
+              <label for="g-trim">Trimestre</label>
+              <select id="g-trim">
+                <option value="T1">T1</option><option value="T2">T2</option><option value="T3">T3</option>
+              </select>
+            </div>
+            <div class="field span-wide">
+              <label for="g-date">Date</label>
+              <input type="date" id="g-date" required>
+            </div>
+            <div class="field span-2">
+              <label for="g-label">Intitulé <span class="opt">(facultatif)</span></label>
+              <input type="text" id="g-label" placeholder="DS fonctions">
+            </div>
+            <p class="form-error span-2" id="g-error" role="alert"></p>
+            <div class="span-2"><button class="btn btn-primary" type="submit">Ajouter la note</button></div>
+          </form>
+        </section>
+      </div>
+
+      <!-- ============ ÉVOLUTION ============ -->
+      <section class="card chart-card">
+        <div class="chart-head">
+          <p class="card-label">Évolution sur l'année</p>
+          <select id="chart-subject" aria-label="Que tracer ?"></select>
+        </div>
+        <div id="chart" class="chart"></div>
+        <p class="hint" id="chart-legend"></p>
+      </section>
+
+      <!-- ============ LISTE DES NOTES ============ -->
+      <section class="card">
+        <p class="card-label">Notes · <span id="list-label"></span></p>
+        <div id="grade-list"></div>
+      </section>
+
+      <!-- ============ MATIÈRES ============ -->
+      <details class="card subjects-card">
+        <summary><span class="card-label">Matières de l'année</span> <span class="hint">ajouter tes spécialités, retirer une matière</span></summary>
+        <p class="hint" id="subjects-hint"></p>
+        <ul class="subject-list" id="subject-list"></ul>
+        <form class="subject-form" id="subject-form">
+          <input type="text" id="new-subject" placeholder="ex. Spécialité maths" aria-label="Nouvelle matière" required>
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+      </details>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/lib/grades.js"></script>
+  <script src="js/notes.js"></script>
+</body>
+</html>

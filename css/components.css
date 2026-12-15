@@ -1,0 +1,224 @@
+/* =========================================================
+   components.css — les briques réutilisables
+   ---------------------------------------------------------
+   Cartes, boutons, champs de formulaire, badges, messages.
+   Chaque page assemble ces briques ; on évite ainsi de
+   réécrire les mêmes styles dans chaque section.
+   ========================================================= */
+
+/* ---------- Carte ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow);
+}
+.card > :last-child { margin-bottom: 0; }
+
+/* Petit titre de carte en mono majuscules : l'"étiquette" du carnet. */
+.card-label {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  margin: 0 0 .75rem;
+}
+
+/* Gros chiffre clé (heures, série, moyenne...). */
+.stat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.4rem;
+  font-weight: 500;
+  line-height: 1;
+  margin: 0;
+}
+.stat small {
+  font-size: .9rem;
+  color: var(--ink-soft);
+  margin-left: .25rem;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .5rem .95rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 2.4rem;          /* assez grand pour un doigt sur téléphone */
+}
+.btn:hover { border-color: var(--ink-soft); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+
+.btn-danger { color: var(--bad); }
+.btn-danger:hover { border-color: var(--bad); }
+
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: var(--paper-2); border-color: transparent; }
+
+.btn-icon { padding: .4rem .6rem; }
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+}
+
+/* ---------- Formulaires ---------- */
+.field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: 1rem; }
+.field label { font-size: .85rem; font-weight: 500; color: var(--ink-soft); }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="time"],
+select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .5rem .65rem;
+  width: 100%;
+}
+textarea { min-height: 7rem; resize: vertical; line-height: 1.55; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Groupe de boutons-radios présentés comme un interrupteur à plusieurs positions. */
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;  /* dans un .field (colonne flex), ne pas s'étirer */
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;            /* un <fieldset> a des marges par défaut */
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.segmented label {
+  padding: .45rem .9rem;
+  cursor: pointer;
+  font-size: .9rem;
+  border-right: 1px solid var(--line);
+}
+.segmented label:last-child { border-right: 0; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented input:checked + span { font-weight: 600; color: var(--accent); }
+.segmented label:has(input:checked) { background: var(--accent-soft); }
+.segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  padding: .1rem .45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.badge-accent { border-color: var(--accent); color: var(--accent); }
+.badge-warn { border-color: var(--warn); color: var(--warn); }
+
+/* ---------- Messages ---------- */
+.notice {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: .75rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: .95rem;
+}
+.notice-warn { border-left-color: var(--warn); background: transparent; border: 1px solid var(--warn); border-left-width: 3px; }
+
+.muted { color: var(--ink-soft); }
+.small { font-size: .85rem; }
+
+/* Message bref qui apparaît en bas de l'écran ("Données exportées", etc.). */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%) translateY(150%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: .6rem 1.1rem;
+  border-radius: var(--radius);
+  font-size: .9rem;
+  transition: transform .25s ease;
+  z-index: 50;
+  max-width: calc(100vw - 2rem);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Ligne de séparation façon marge de cahier. */
+hr {
+  border: 0;
+  border-top: 1px dashed var(--line);
+  margin: 1.5rem 0;
+}
+
+/* Tableau simple et lisible. */
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); font-weight: 500; }
+
+/* Onglets et puces de filtre : utilisés par Maths et SES-HG. */
+/* ---------- Onglets ---------- */
+.tabs {
+  display: flex;
+  gap: .25rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.tab {
+  padding: .6rem 1rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- Puces de filtre (chapitres) ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.chip {
+  font: inherit;
+  font-size: .85rem;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--ink-soft); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Si l'utilisateur a demandé moins d'animations dans son système. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

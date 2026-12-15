@@ -1,0 +1,164 @@
+/* =========================================================
+   python.css — styles de la section Python
+   ========================================================= */
+
+.py-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* ---------- Liste des leçons ---------- */
+.lesson-nav {
+  position: sticky;
+  top: 1rem;
+}
+.lesson-select { display: none; }
+.lesson-nav h3 {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  margin: 1rem 0 .4rem;
+}
+.lesson-nav h3:first-child { margin-top: 0; }
+.lesson-nav ol { list-style: none; margin: 0; padding: 0; }
+.lesson-nav a {
+  display: flex;
+  gap: .5rem;
+  align-items: baseline;
+  padding: .35rem .5rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .88rem;
+  line-height: 1.3;
+}
+.lesson-nav a:hover { background: var(--paper-2); }
+.lesson-nav a[aria-current="page"] { background: var(--accent-soft); font-weight: 600; }
+.lesson-num { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); min-width: 1.3rem; }
+.lesson-done { margin-left: auto; color: var(--good); font-weight: 700; }
+
+.py-progress { font-size: .8rem; color: var(--ink-soft); margin-top: 1rem; }
+
+/* ---------- Leçon ---------- */
+.lesson { margin-bottom: var(--gap); }
+.lesson h2 { font-size: 1.6rem; }
+.lesson ul, .lesson ol { padding-left: 1.3rem; }
+.lesson table { margin: 1rem 0; display: block; overflow-x: auto; }
+
+/* Blocs de code d'exemple */
+pre {
+  font-family: var(--font-mono);
+  font-size: .86rem;
+  line-height: 1.55;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .8rem 1rem;
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+p code, li code, td code {
+  background: var(--paper-2);
+  padding: .05rem .3rem;
+  border-radius: 3px;
+}
+kbd {
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 .3rem;
+  font-size: .8em;
+}
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+
+/* ---------- Exercice ---------- */
+.ex-title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.py-status { font-family: var(--font-mono); color: var(--ink-soft); }
+.py-status.is-ready { color: var(--good); }
+.py-status.is-busy { color: var(--warn); }
+.ex-prompt { margin-bottom: 1rem; }
+.ex-prompt ul, .ex-prompt ol { padding-left: 1.3rem; }
+
+.py-actions { margin-top: .8rem; }
+.kbd-hint { margin: .5rem 0 0; }
+.hint { margin-top: 1rem; }
+
+.console-wrap { margin-top: 1.2rem; }
+.console-wrap .card-label { margin-bottom: .4rem; }
+.console {
+  min-height: 3.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #161a17;          /* toujours sombre, comme un terminal */
+  color: #d9e4dc;
+  border-color: #161a17;
+  margin: 0;
+}
+.console .err { color: #f19a8b; }
+.console .info { color: #8fa397; font-style: italic; }
+
+.tests { list-style: none; margin: 1rem 0 0; padding: 0; }
+.tests li {
+  display: flex;
+  gap: .6rem;
+  padding: .4rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: .92rem;
+}
+.tests .mark { font-family: var(--font-mono); font-weight: 700; width: 1.2rem; }
+.tests .ok .mark { color: var(--good); }
+.tests .ko .mark { color: var(--bad); }
+.tests .detail { display: block; font-size: .8rem; color: var(--ink-soft); font-family: var(--font-mono); }
+.tests-summary { font-weight: 600; padding-top: .8rem !important; border-bottom: 0 !important; }
+
+/* ---------- Thème CodeMirror aux couleurs du carnet ---------- */
+.CodeMirror {
+  font-family: var(--font-mono);
+  font-size: .92rem;
+  line-height: 1.55;
+  height: auto;
+  min-height: 12rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+.CodeMirror-scroll { min-height: 12rem; max-height: 32rem; }
+.CodeMirror-focused { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.CodeMirror-gutters { background: var(--paper-2); border-right: 1px solid var(--line); }
+.CodeMirror-linenumber { color: var(--ink-soft); }
+.CodeMirror-cursor { border-left-color: var(--ink); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: var(--accent-soft); }
+.CodeMirror-matchingbracket { color: var(--accent) !important; font-weight: 700; }
+
+.cm-s-default .cm-keyword  { color: #8a3f8f; font-weight: 500; }
+.cm-s-default .cm-def      { color: #2f5d8a; font-weight: 600; }
+.cm-s-default .cm-builtin  { color: #2f5d8a; }
+.cm-s-default .cm-string   { color: #1e6a4e; }
+.cm-s-default .cm-number   { color: #b0562b; }
+.cm-s-default .cm-comment  { color: var(--ink-soft); font-style: italic; }
+.cm-s-default .cm-variable { color: var(--ink); }
+.cm-s-default .cm-operator { color: var(--ink); }
+
+:root[data-theme="dark"] .cm-s-default .cm-keyword { color: #d49be0; }
+:root[data-theme="dark"] .cm-s-default .cm-def,
+:root[data-theme="dark"] .cm-s-default .cm-builtin { color: #8ec2f0; }
+:root[data-theme="dark"] .cm-s-default .cm-string  { color: #7fd6a8; }
+:root[data-theme="dark"] .cm-s-default .cm-number  { color: #f0b479; }
+:root[data-theme="dark"] .cm-s-default .cm-variable-2 { color: var(--ink); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 860px) {
+  .py-layout { grid-template-columns: minmax(0, 1fr); }
+  .lesson-nav { position: static; }
+  .lesson-select { display: block; }
+  #lesson-list { display: none; }
+  .lesson h2 { font-size: 1.35rem; }
+  .CodeMirror { font-size: .85rem; }
+}

@@ -1,0 +1,96 @@
+/* =========================================================
+   orientation.css — chemin, comparaison, spécialités, tâches
+   ========================================================= */
+
+.main > .card { margin-bottom: var(--gap); }
+.hint { font-size: .85rem; color: var(--ink-soft); }
+
+/* ---------- Le chemin : une frise verticale ---------- */
+.path { list-style: none; padding: 0; margin: .5rem 0 1rem; position: relative; }
+.path::before { /* le trait vertical qui relie les étapes */
+  content: "";
+  position: absolute;
+  left: 5.6rem;
+  top: .6rem;
+  bottom: .6rem;
+  border-left: 2px dashed var(--line);
+}
+.path-step {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: .55rem 0;
+  position: relative;
+}
+.path-step::before { /* le point sur la frise */
+  content: "";
+  position: absolute;
+  left: calc(5.6rem - 5px);
+  top: 1rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--ink-soft);
+}
+.path-step[data-step="now"]::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.path-step[data-step="goal"]::before { border-color: var(--accent); }
+.path-when { font-size: .8rem; color: var(--ink-soft); padding-top: .15rem; text-align: right; }
+.path-step[data-step="now"] .path-when { color: var(--accent); font-weight: 500; }
+.path-step strong { font-family: var(--font-title); font-size: 1.1rem; }
+.path-step p { margin: .15rem 0 0; color: var(--ink-soft); font-size: .92rem; }
+
+/* ---------- Comparaison ECG / B/L ---------- */
+.table-scroll { overflow-x: auto; }
+.compare { min-width: 34rem; }
+.compare th, .compare td { vertical-align: top; font-size: .92rem; }
+.compare thead th { font-family: var(--font-title); font-size: 1.1rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.compare .sub { display: block; font-family: var(--font-text); font-size: .78rem; color: var(--ink-soft); font-weight: 400; }
+.compare tbody th { width: 9rem; }
+.compare td.yes { border-left: 3px solid var(--good); }
+.compare td.no  { border-left: 3px solid var(--warn); }
+.notice { margin-top: 1rem; }
+
+/* ---------- Spécialités ---------- */
+.spec-grid { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 1rem; }
+.spec {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .9rem;
+}
+.spec input { accent-color: var(--accent); }
+.spec.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.spec:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.spec-verdict ul { list-style: none; padding: 0; margin: 0; }
+.spec-verdict li { display: flex; gap: .6rem; padding: .45rem 0; border-top: 1px dashed var(--line); font-size: .93rem; }
+.spec-verdict .icon { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--paper); background: var(--ink-soft); }
+.spec-verdict .good .icon { background: var(--good); }
+.spec-verdict .warn .icon { background: var(--warn); }
+.spec-verdict .bad .icon  { background: var(--bad); }
+
+/* ---------- Tâches ---------- */
+.todo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.todo-head .num { font-size: .82rem; color: var(--ink-soft); }
+#todo-tabs { margin-bottom: .5rem; }
+#todo-tabs .tab { background: none; border-top: 0; border-left: 0; border-right: 0; font: inherit; cursor: pointer; }
+.todo { list-style: none; padding: 0; margin: 0 0 1rem; }
+.todo li { display: flex; align-items: flex-start; gap: .5rem; border-bottom: 1px dashed var(--line); }
+.todo label { flex: 1; display: flex; gap: .7rem; align-items: flex-start; padding: .55rem 0; cursor: pointer; }
+.todo input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin-top: .2rem; flex: none; }
+.todo li.done label > span { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--line); }
+.done-date { display: block; font-family: var(--font-mono); font-size: .72rem; text-decoration: none; }
+.todo-form { display: flex; gap: .4rem; }
+
+.sources { padding-left: 1.2rem; margin: 0; }
+.sources li { margin-bottom: .3rem; }
+
+@media (max-width: 600px) {
+  .path::before { left: 4.1rem; }
+  .path-step { grid-template-columns: 3.6rem minmax(0, 1fr); gap: 1.2rem; }
+  .path-step::before { left: calc(4.1rem - 5px); }
+}

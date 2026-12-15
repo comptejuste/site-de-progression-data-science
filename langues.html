@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Langues & culture · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/langues.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="langues">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 04 — langues & culture</p>
+        <h1>Langues & culture</h1>
+        <p class="lead">
+          Chaque semaine, un article en anglais à lire et une courte note à écrire en français.
+          Un petit rendez-vous régulier vaut mieux qu'un gros effort de temps en temps.
+        </p>
+      </header>
+
+      <!-- Choix de la semaine -->
+      <div class="week-bar">
+        <button class="btn btn-icon" id="week-prev" aria-label="Semaine précédente">‹</button>
+        <div class="week-label">
+          <span class="num" id="week-num"></span>
+          <span id="week-range"></span>
+        </div>
+        <button class="btn btn-icon" id="week-next" aria-label="Semaine suivante">›</button>
+        <button class="btn btn-ghost" id="week-today">Cette semaine</button>
+      </div>
+
+      <div class="langues-layout">
+        <!-- ============ ARTICLE EN ANGLAIS ============ -->
+        <article class="card article" id="article" lang="en"></article>
+
+        <!-- ============ NOTE EN FRANÇAIS + VOCABULAIRE ============ -->
+        <div class="stack">
+          <section class="card note-card">
+            <p class="card-label">Note de la semaine · français</p>
+            <p class="note-prompt" id="note-prompt"></p>
+            <label class="sr-only" for="note-text">Ta note</label>
+            <textarea id="note-text" rows="12" placeholder="Écris ici. L'enregistrement est automatique."></textarea>
+            <div class="note-foot">
+              <span class="word-count num" id="word-count"></span>
+              <span class="save-state" id="save-state"></span>
+            </div>
+          </section>
+
+          <section class="card">
+            <p class="card-label">Mon vocabulaire anglais</p>
+            <form class="vocab-form" id="vocab-form">
+              <input type="text" id="vocab-en" placeholder="mot anglais" required aria-label="Mot anglais" lang="en">
+              <input type="text" id="vocab-fr" placeholder="traduction" required aria-label="Traduction">
+              <button class="btn btn-primary" type="submit">Ajouter</button>
+            </form>
+            <ul class="vocab-list" id="vocab-list"></ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="card past-notes">
+        <p class="card-label">Mes notes précédentes</p>
+        <ul id="past-notes"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="data/langues.js"></script>
+  <script src="js/langues.js"></script>
+</body>
+</html>

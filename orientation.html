@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orientation · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/orientation.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="orientation">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 07 — orientation</p>
+        <h1>Orientation</h1>
+        <p class="lead">
+          Le chemin vers data scientist en finance, étape par étape, et ce qu'il faut faire chaque année.
+          Les décisions importantes arrivent vite : les vœux de spécialités se font dès février.
+        </p>
+      </header>
+
+      <!-- ============ LE CHEMIN ============ -->
+      <section class="card">
+        <p class="card-label">Le chemin</p>
+        <ol class="path">
+          <li class="path-step" data-step="now">
+            <span class="path-when num">2026-27</span>
+            <div><strong>Seconde</strong><p>Choisir 3 spécialités pour la première. Le seul vrai impératif : les maths.</p></div>
+          </li>
+          <li class="path-step">
+            <span class="path-when num">2027-28</span>
+            <div><strong>Première</strong><p>Maths + SES + une troisième spécialité. On en abandonne une à la fin de l'année.</p></div>
+          </li>
+          <li class="path-step">
+            <span class="path-when num">2028-29</span>
+            <div><strong>Terminale</strong><p>Maths + SES, avec l'option maths expertes. Vœux Parcoursup de janvier à mars.</p></div>
+          </li>
+          <li class="path-step">
+            <span class="path-when num">2029-31</span>
+            <div><strong>Prépa ECG ou B/L</strong><p>Deux ans de travail intense, puis les concours au printemps de la 2e année.</p></div>
+          </li>
+          <li class="path-step">
+            <span class="path-when num">2031-34</span>
+            <div><strong>ENSAE Paris ou ENSAI Rennes</strong><p>Trois ans d'école d'ingénieurs : statistique, économétrie, machine learning, finance.</p></div>
+          </li>
+          <li class="path-step" data-step="goal">
+            <span class="path-when num">2034</span>
+            <div><strong>Data scientist en finance</strong><p>Banque, assurance, gestion d'actifs, régulateur (Banque de France, AMF)…</p></div>
+          </li>
+        </ol>
+        <p class="hint">Années indicatives, sans redoublement ni année de césure.</p>
+      </section>
+
+      <!-- ============ ECG OU B/L ============ -->
+      <section class="card">
+        <p class="card-label">Prépa ECG ou B/L ?</p>
+        <div class="table-scroll">
+          <table class="compare" id="compare"></table>
+        </div>
+        <div class="notice">
+          <strong>À retenir :</strong> la B/L ouvre les deux écoles, l'ECG seulement l'ENSAE (et uniquement en maths approfondies).
+          En échange, l'ECG ouvre aussi les grandes écoles de commerce, un plan B très solide pour travailler en finance.
+          Pas besoin de trancher maintenant : les mêmes spécialités préparent aux deux.
+        </div>
+      </section>
+
+      <!-- ============ SPÉCIALITÉS ============ -->
+      <section class="card">
+        <p class="card-label">Mes spécialités de première · brouillon</p>
+        <p>Coche trois spécialités pour voir si la combinaison garde les portes ouvertes.</p>
+        <div class="spec-grid" id="spec-grid"></div>
+        <div id="spec-verdict" class="spec-verdict" aria-live="polite"></div>
+      </section>
+
+      <!-- ============ À FAIRE ============ -->
+      <section class="card">
+        <div class="todo-head">
+          <p class="card-label">À faire, année par année</p>
+          <span class="num" id="todo-total"></span>
+        </div>
+        <div class="tabs" role="tablist" id="todo-tabs"></div>
+        <ul class="todo" id="todo-list"></ul>
+        <form class="todo-form" id="todo-form">
+          <input type="text" id="todo-new" placeholder="Ajouter ma propre tâche pour cette année" aria-label="Nouvelle tâche" required>
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+      </section>
+
+      <!-- ============ SOURCES ============ -->
+      <section class="card">
+        <p class="card-label">Sources (vérifiées en décembre 2026)</p>
+        <p class="hint">Le nombre de places et les dates changent chaque année : vérifie sur les sites officiels avant chaque décision.</p>
+        <ul class="sources" id="sources"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="data/orientation.js"></script>
+  <script src="js/orientation.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+/* =========================================================
+   ses-hg.css — fiches et cartes de révision
+   ========================================================= */
+
+/* Une couleur par matière, réutilisée partout sur la page. */
+[data-subject="SES"]        { --subject: #8a5a2f; }
+[data-subject="Histoire"]   { --subject: #7a4f7d; }
+[data-subject="Géographie"] { --subject: #3f7d7a; }
+:root[data-theme="dark"] [data-subject="SES"]        { --subject: #d9a46e; }
+:root[data-theme="dark"] [data-subject="Histoire"]   { --subject: #c39bd0; }
+:root[data-theme="dark"] [data-subject="Géographie"] { --subject: #7cc6c1; }
+
+/* ---------- Fiches ---------- */
+.deck-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.deck-list h3 {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--subject);
+  margin: 1rem 0 .3rem;
+}
+.deck-list h3:first-child { margin-top: 0; }
+.deck-list a {
+  display: block;
+  padding: .4rem .6rem;
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .9rem;
+  line-height: 1.3;
+}
+.deck-list a:hover { background: var(--paper-2); }
+.deck-list a[aria-current="page"] { border-left-color: var(--subject); background: var(--paper-2); font-weight: 600; }
+
+.deck-fiche { max-width: 75ch; border-top: 4px solid var(--subject); }
+.deck-fiche h2 { font-size: 1.6rem; }
+.deck-fiche ul, .deck-fiche ol { padding-left: 1.3rem; }
+.deck-fiche li { margin-bottom: .3rem; }
+.subject-tag { font-family: var(--font-mono); font-size: .75rem; color: var(--subject); text-transform: uppercase; letter-spacing: .08em; }
+.key { background: var(--accent-soft); padding: .6rem .9rem; border-radius: var(--radius); font-weight: 500; }
+.fiche-foot { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+
+/* ---------- Choix des thèmes à réviser ---------- */
+.picker-group { margin-bottom: 1rem; }
+.picker-group h3 { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--subject); margin-bottom: .4rem; }
+.picker-group label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem 0;
+  cursor: pointer;
+}
+.picker-group input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.picker-count { margin-left: auto; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft); white-space: nowrap; }
+.picker-count.has-due { color: var(--accent); font-weight: 500; }
+
+/* ---------- Séance de révision ---------- */
+.review { margin-bottom: var(--gap); max-width: 640px; }
+.review-top { display: flex; justify-content: space-between; align-items: center; }
+.review-bar { height: 4px; background: var(--paper-2); border-radius: 2px; margin: .4rem 0 1rem; overflow: hidden; }
+.review-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.flashcard {
+  min-height: 15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 4px solid var(--subject);
+  text-align: center;
+}
+.fc-question { font-family: var(--font-title); font-size: 1.45rem; line-height: 1.35; margin: 0; }
+.fc-answer {
+  margin: 1.2rem 0 0;
+  padding-top: 1.2rem;
+  border-top: 1px dashed var(--line);
+  font-size: 1.05rem;
+}
+.review-actions { justify-content: center; margin-top: 1rem; }
+.review-actions kbd { font-size: .7rem; opacity: .7; margin-left: .3rem; border: 1px solid currentColor; border-radius: 3px; padding: 0 .25rem; }
+.review-done { text-align: center; }
+
+/* ---------- Boîtes ---------- */
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: .5rem;
+  align-items: end;
+  height: 9rem;
+  margin-bottom: .8rem;
+}
+.box { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .3rem; }
+.box-fill { width: 100%; max-width: 3rem; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; opacity: var(--o, 1); }
+.box.is-new .box-fill { background: var(--line); }
+.box-n { font-family: var(--font-mono); font-size: .8rem; }
+.box-label { font-family: var(--font-mono); font-size: .68rem; color: var(--ink-soft); text-align: center; }
+
+/* ---------- Mes cartes ---------- */
+.custom-card { display: flex; gap: 1rem; padding: .6rem 0; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+.custom-card .cc-text { flex: 1; }
+.custom-card .cc-q { font-weight: 600; }
+.custom-card .cc-a { color: var(--ink-soft); font-size: .92rem; }
+
+@media (max-width: 860px) {
+  .deck-layout { grid-template-columns: minmax(0, 1fr); }
+  .deck-list { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .deck-list h3 { width: 100%; margin: .5rem 0 0; }
+  .deck-list a { border: 1px solid var(--line); border-radius: 999px; padding: .3rem .7rem; font-size: .82rem; }
+  .deck-list a[aria-current="page"] { border-color: var(--subject); }
+  .fc-question { font-size: 1.2rem; }
+  .box-label { font-size: .6rem; }
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maths · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <!-- KaTeX : affiche les formules mathématiques écrites entre $...$ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/maths.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="maths">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 01 — maths</p>
+        <h1>Maths : cap sur la spé de première</h1>
+        <p class="lead">
+          Les cinq piliers de seconde dont tu auras besoin l'an prochain.
+          Lis la fiche, fais les exercices dans l'ordre des niveaux, puis teste-toi au quiz.
+        </p>
+      </header>
+
+      <!-- Onglets : de simples liens vers #fiches, #exercices, #quiz.
+           js/maths.js lit l'adresse et affiche le bon panneau. -->
+      <div class="tabs" role="tablist">
+        <a class="tab" role="tab" href="#fiches" data-tab="fiches">Fiches</a>
+        <a class="tab" role="tab" href="#exercices" data-tab="exercices">Exercices</a>
+        <a class="tab" role="tab" href="#quiz" data-tab="quiz">Quiz</a>
+      </div>
+
+      <!-- ===================== FICHES ===================== -->
+      <section class="panel" id="panel-fiches" role="tabpanel">
+        <div class="chips" id="fiche-chips"></div>
+        <article class="card fiche" id="fiche"></article>
+      </section>
+
+      <!-- ===================== EXERCICES ===================== -->
+      <section class="panel" id="panel-exercices" role="tabpanel" hidden>
+        <div class="filters">
+          <div class="chips" id="ex-chips"></div>
+          <div class="segmented" id="ex-levels">
+            <label><input type="radio" name="level" value="0" checked><span>Tous niveaux</span></label>
+            <label><input type="radio" name="level" value="1"><span>●</span></label>
+            <label><input type="radio" name="level" value="2"><span>●●</span></label>
+            <label><input type="radio" name="level" value="3"><span>●●●</span></label>
+          </div>
+        </div>
+        <p class="ex-progress small muted" id="ex-progress"></p>
+        <div class="stack" id="ex-list"></div>
+      </section>
+
+      <!-- ===================== QUIZ ===================== -->
+      <section class="panel" id="panel-quiz" role="tabpanel" hidden>
+        <div class="card" id="quiz-setup">
+          <h2 class="card-label">Nouveau quiz</h2>
+          <div class="quiz-setup">
+            <div class="field">
+              <label for="quiz-chapter">Chapitre</label>
+              <select id="quiz-chapter"></select>
+            </div>
+            <div class="field">
+              <label for="quiz-count">Questions</label>
+              <select id="quiz-count">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="quiz-start">Commencer</button>
+          </div>
+          <p class="small muted">
+            Réponses à taper : un nombre (<code>-3</code>, <code>0,7</code>) ou une fraction (<code>5/6</code>).
+            Plusieurs solutions : sépare-les par un point-virgule (<code>4;-4</code>).
+          </p>
+        </div>
+
+        <form class="stack" id="quiz-form" hidden></form>
+
+        <div class="card" id="quiz-history-card">
+          <h2 class="card-label">Historique des scores</h2>
+          <div id="quiz-history"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+
+  <!-- KaTeX : chargé avant maths.js, qui s'en sert pour afficher les formules -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Contenu pédagogique (séparé du code) -->
+  <script src="data/maths-fiches.js"></script>
+  <script src="data/maths-exercices.js"></script>
+  <script src="data/maths-quiz.js"></script>
+
+  <script src="js/lib/katex-render.js"></script>
+  <script src="js/lib/answer.js"></script>
+  <script src="js/maths.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="accueil">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow" id="today-label">§ 00 — aujourd'hui</p>
+        <h1>Tableau de bord</h1>
+        <p class="lead">Cap : prépa ECG ou B/L, puis ENSAE ou ENSAI. Un jour après l'autre.</p>
+      </header>
+
+      <!-- ===== Chiffres clés ===== -->
+      <section class="stats">
+        <article class="card">
+          <h2 class="card-label">Cette semaine</h2>
+          <p class="stat" id="week-hours">0 min</p>
+          <div class="progress" aria-hidden="true"><span id="week-bar"></span></div>
+          <p class="small muted">
+            Objectif&nbsp;:
+            <input type="number" id="week-goal" class="inline-num" min="1" max="60" step="0.5" aria-label="Objectif d'heures par semaine"> h
+          </p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-label">Série</h2>
+          <p class="stat"><span id="streak">0</span><small id="streak-unit">jour</small></p>
+          <p class="small muted" id="streak-hint"></p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-label">Semaine jour par jour</h2>
+          <!-- Mini histogramme : une barre par jour, remplie par dashboard.js -->
+          <div class="bars" id="bars"></div>
+          <p class="small muted bars-legend" id="bars-legend"></p>
+        </article>
+      </section>
+
+      <div class="grid-2 dash-cols">
+        <!-- ===== Prochaines tâches ===== -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-label">Prochaines séances</h2>
+            <a class="small" href="planning.html#planning">Planning →</a>
+          </div>
+          <ul class="task-list" id="upcoming"></ul>
+          <div class="btn-row" style="margin-top:1rem">
+            <a class="btn btn-primary" href="planning.html#minuteur">Lancer le minuteur</a>
+          </div>
+        </section>
+
+        <!-- ===== Objectifs ===== -->
+        <section class="card">
+          <h2 class="card-label">Mes objectifs</h2>
+          <div id="goals"></div>
+          <form id="goal-form" class="goal-form">
+            <input type="text" id="goal-text" maxlength="120" placeholder="Nouvel objectif…" aria-label="Nouvel objectif" required>
+            <select id="goal-horizon" aria-label="Échéance"></select>
+            <button class="btn" type="submit">Ajouter</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- ===== Où j'en suis : un résumé de chaque section ===== -->
+      <section class="card overview-card">
+        <h2 class="card-label">Où j'en suis</h2>
+        <div class="overview" id="overview"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/lib/work.js"></script>
+  <!-- Pour le résumé "Où j'en suis", on lit les données des autres pages. -->
+  <script src="js/lib/leitner.js"></script>
+  <script src="js/lib/grades.js"></script>
+  <script src="data/ses-hg.js"></script>
+  <script src="data/python-lecons.js"></script>
+  <script src="data/langues.js"></script>
+  <script src="data/orientation.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

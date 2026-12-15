@@ -1,0 +1,163 @@
+/* =========================================================
+   layout.css — la mise en page générale
+   ---------------------------------------------------------
+   Sur ordinateur : barre latérale à gauche + contenu.
+   Sur téléphone (< 860px) : barre en haut, menu dépliable.
+   ========================================================= */
+
+.app {
+  display: grid;
+  /* minmax(0, 1fr) et pas 1fr : sinon un contenu trop large (tableau,
+     formule) élargit la colonne au lieu de défiler à l'intérieur. */
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Barre latérale ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.brand {
+  text-decoration: none;
+  color: var(--ink);
+  display: block;
+  padding: 0 .5rem;
+}
+.brand-name {
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+.brand-name::after {        /* petit point vert après le nom */
+  content: ".";
+  color: var(--accent);
+}
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--ink-soft);
+  text-transform: lowercase;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-list a {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .45rem .5rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .95rem;
+}
+.nav-list a:hover { background: var(--paper-2); }
+
+/* Le numéro de section en mono, façon index de carnet. */
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--ink-soft);
+  min-width: 1.4rem;
+}
+.nav-list a[aria-current="page"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.nav-list a[aria-current="page"] .nav-num { color: var(--accent); }
+
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  gap: .5rem;
+  padding: 0 .5rem;
+}
+
+/* Bouton menu : caché sur grand écran.
+   ".sidebar .menu-toggle" est plus précis que ".btn" (components.css),
+   donc cette règle gagne même si components.css est chargé après. */
+.sidebar .menu-toggle { display: none; }
+
+/* ---------- Contenu principal ---------- */
+.main {
+  padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 4rem;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.page-head { margin-bottom: 2rem; }
+.page-head .eyebrow {
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  color: var(--accent);
+  letter-spacing: .04em;
+  margin-bottom: .4rem;
+}
+.page-head .lead {
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+/* Grille de cartes qui s'adapte toute seule à la largeur. */
+.grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.grid-2 {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stack > * + * { margin-top: var(--gap); }
+
+/* ---------- Téléphone et petite tablette ---------- */
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: .5rem;
+  }
+  .brand-name { font-size: 1.25rem; }
+  .brand-sub { display: none; }
+
+  .sidebar .menu-toggle { display: inline-flex; }
+
+  /* Le menu est replié par défaut ; nav.js ajoute .open sur la sidebar. */
+  .nav-list,
+  .sidebar-foot { display: none; width: 100%; }
+  .sidebar.open .nav-list { display: flex; padding-top: .5rem; }
+  .sidebar.open .sidebar-foot { display: flex; padding: .5rem; }
+
+  .main { padding-top: 1.5rem; }
+  .grid-2 { grid-template-columns: 1fr; }
+}

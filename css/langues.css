@@ -1,0 +1,141 @@
+/* =========================================================
+   langues.css — article de la semaine, note, vocabulaire
+   ========================================================= */
+
+/* ---------- Barre de semaine ---------- */
+.week-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: var(--gap);
+}
+.week-label { display: flex; flex-direction: column; min-width: 12rem; text-align: center; line-height: 1.25; }
+.week-label .num { font-weight: 500; }
+.week-label span:last-child { font-size: .85rem; color: var(--ink-soft); }
+
+/* Article à gauche (large), note à droite. Une seule colonne sur téléphone. */
+.langues-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .langues-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Article ---------- */
+.article { border-top: 4px solid var(--accent); }
+.article-meta {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  margin: 0 0 .3rem;
+}
+.article h2 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .5rem; }
+.article h3 { font-size: 1.1rem; margin: 1.6rem 0 .5rem; }
+.article-tip { font-size: .85rem; color: var(--ink-soft); margin: 0 0 1rem; }
+.article-body p { font-size: 1.05rem; line-height: 1.7; max-width: 68ch; }
+
+/* Mot du glossaire : souligné en pointillé, la traduction s'affiche après un clic. */
+.gl {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.gl:hover { color: var(--accent); }
+.gl[aria-expanded="true"]::after {
+  content: " (" attr(data-fr) ")";
+  color: var(--accent);
+  font-style: italic;
+  font-size: .9em;
+}
+
+.questions { padding-left: 1.3rem; }
+.questions li { margin-bottom: .5rem; }
+.questions summary { cursor: pointer; }
+.questions summary::marker { color: var(--accent); }
+.questions details p { margin: .4rem 0 0; padding: .5rem .8rem; background: var(--paper-2); border-radius: var(--radius); }
+
+.glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: .3rem 1rem;
+  margin: 0;
+}
+.glossary div { display: flex; gap: .5rem; align-items: baseline; padding: .25rem 0; border-bottom: 1px dashed var(--line); }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+
+.article-foot {
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.article-foot .btn { flex: none; }
+.more {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.more:hover { border-color: var(--accent); }
+.more .card-label { margin: 0; }
+.more span:last-child { font-size: .88rem; color: var(--ink-soft); }
+
+/* ---------- Note ---------- */
+.note-prompt { font-family: var(--font-title); font-size: 1.05rem; line-height: 1.45; margin: 0 0 .8rem; }
+.note-card textarea { width: 100%; resize: vertical; min-height: 14rem; line-height: 1.6; }
+.note-foot { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-top: .4rem; font-size: .82rem; }
+.save-state { color: var(--ink-soft); }
+.word-count { color: var(--ink-soft); }
+.word-count[data-state="short"] { color: var(--warn); }
+.word-count[data-state="ok"]    { color: var(--good); }
+.word-count[data-state="long"]  { color: var(--warn); }
+
+/* ---------- Vocabulaire ---------- */
+.vocab-form { display: flex; gap: .4rem; flex-wrap: wrap; }
+.vocab-form input { flex: 1 1 7rem; min-width: 0; }
+.vocab-list { list-style: none; padding: 0; margin: .8rem 0 0; max-height: 18rem; overflow-y: auto; }
+.vocab-list li { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+.vocab-fr { color: var(--ink-soft); font-size: .9rem; margin-left: auto; text-align: right; }
+.vocab-list .empty, .past-notes .empty { color: var(--ink-soft); font-size: .9rem; border: 0; }
+
+/* ---------- Notes précédentes ---------- */
+.past-notes { margin-top: var(--gap); }
+.past-notes ul { list-style: none; padding: 0; margin: 0; }
+.past-notes li a {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: .1rem 1rem;
+  padding: .6rem .4rem;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.past-notes li a:hover { background: var(--paper-2); }
+.past-notes li[aria-current] a { background: var(--accent-soft); }
+.past-range { font-size: .82rem; color: var(--ink-soft); }
+.past-excerpt { grid-column: 2; font-size: .9rem; }
+@media (max-width: 600px) {
+  .past-notes li a { grid-template-columns: minmax(0, 1fr); }
+  .past-excerpt { grid-column: 1; }
+}

@@ -1,0 +1,126 @@
+/* =========================================================
+   maths.css — styles de la section Maths
+   (onglets et puces de filtre : voir components.css)
+   ========================================================= */
+
+/* ---------- Fiche de cours ---------- */
+.fiche { max-width: 78ch; }
+.fiche h2 { font-size: 1.7rem; margin-bottom: .2rem; }
+.fiche h3 {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  margin-top: 1.8rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+.fiche ul, .fiche ol { padding-left: 1.3rem; }
+.fiche li { margin-bottom: .3rem; }
+
+.example {
+  border-left: 3px solid var(--line);
+  padding-left: .8rem;
+  color: var(--ink-soft);
+}
+.key {
+  background: var(--accent-soft);
+  padding: .6rem .9rem;
+  border-radius: var(--radius);
+}
+.pitfalls {
+  margin-top: 2rem;
+  border: 1px solid var(--warn);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  padding: .8rem 1rem .4rem;
+}
+.pitfalls-title {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--warn);
+  margin-bottom: .4rem;
+}
+
+.ref-table, .sign-table { margin: 1rem 0; }
+.sign-table { width: auto; }
+/* Les tableaux d'une fiche défilent horizontalement s'ils sont trop larges. */
+.fiche table, .solution table { display: block; overflow-x: auto; max-width: 100%; }
+.sign-table th, .sign-table td { text-align: center; border: 1px solid var(--line); padding: .3rem .55rem; }
+.sign-table th { text-align: left; text-transform: none; letter-spacing: 0; font-size: .9rem; }
+
+/* Formules centrées : défilement horizontal si trop larges (téléphone). */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+
+.fiche-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+
+/* ---------- Exercices ---------- */
+.filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: flex-start; }
+.ex-progress { margin: 0 0 1rem; }
+
+.exercise .ex-head {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-bottom: .6rem;
+}
+.exercise .ex-head h3 { margin: 0; }
+.level { font-family: var(--font-mono); color: var(--accent); letter-spacing: .1em; font-size: .8rem; }
+.level .off { color: var(--line); }
+.exercise.is-ok { border-left: 4px solid var(--good); }
+.exercise.is-revoir { border-left: 4px solid var(--warn); }
+
+.solution {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+}
+.ex-actions { margin-top: 1rem; }
+.btn.is-on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.btn.is-on-warn { border-color: var(--warn); color: var(--warn); font-weight: 600; }
+
+/* ---------- Quiz ---------- */
+.quiz-setup { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: flex-end; }
+.quiz-setup .field { min-width: 10rem; }
+.quiz-setup .btn { margin-bottom: 1rem; }
+
+.question .q-num { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-soft); }
+.question .q-text { margin: .3rem 0 .8rem; }
+.choices { display: grid; gap: .4rem; }
+.choice {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  padding: .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice input { accent-color: var(--accent); }
+.q-input { max-width: 14rem; font-family: var(--font-mono); }
+
+.question.is-ok { border-left: 4px solid var(--good); }
+.question.is-ko { border-left: 4px solid var(--bad); }
+.choice.is-answer { border-color: var(--good); }
+.feedback { margin-top: .8rem; font-size: .92rem; }
+.feedback .verdict { font-weight: 600; }
+.feedback .explain { display: block; margin-top: .3rem; color: var(--ink-soft); }
+.is-ok .verdict { color: var(--good); }
+.is-ko .verdict { color: var(--bad); }
+
+.quiz-result { text-align: center; }
+.quiz-result .stat { font-size: 3rem; }
+
+.history-summary { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem; }
+.history-summary div { min-width: 7rem; }
+.history-summary .num { font-size: 1.4rem; display: block; }
+.pct-bar { display: inline-block; height: 6px; background: var(--accent); border-radius: 3px; vertical-align: middle; margin-right: .4rem; }
+
+@media (max-width: 860px) {
+  .fiche h2 { font-size: 1.4rem; }
+  .sign-table { font-size: .85rem; }
+  .sign-table th, .sign-table td { padding: .25rem .3rem; }
+}

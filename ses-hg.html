@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SES & HG · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/ses-hg.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="ses-hg">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 03 — ses & histoire-géo</p>
+        <h1>SES & Histoire-géo</h1>
+        <p class="lead">
+          Des fiches courtes pour comprendre, puis des cartes pour retenir.
+          La répétition espacée te remontre chaque carte juste avant que tu l'oublies.
+        </p>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <a class="tab" role="tab" href="#fiches" data-tab="fiches">Fiches</a>
+        <a class="tab" role="tab" href="#reviser" data-tab="reviser">Réviser <span class="badge badge-accent" id="due-badge"></span></a>
+        <a class="tab" role="tab" href="#cartes" data-tab="cartes">Mes cartes</a>
+      </div>
+
+      <!-- ===================== FICHES ===================== -->
+      <section class="panel" id="panel-fiches" role="tabpanel">
+        <div class="deck-layout">
+          <div class="deck-list" id="deck-list"></div>
+          <article class="card deck-fiche" id="deck-fiche"></article>
+        </div>
+      </section>
+
+      <!-- ===================== RÉVISER ===================== -->
+      <section class="panel" id="panel-reviser" role="tabpanel" hidden>
+        <!-- Choix des thèmes -->
+        <div class="card" id="review-setup">
+          <h2 class="card-label">Que veux-tu réviser&nbsp;?</h2>
+          <div id="deck-picker"></div>
+          <div class="btn-row" style="margin-top:1rem">
+            <button class="btn btn-primary" id="review-start">Commencer</button>
+            <label class="small muted"><input type="checkbox" id="review-all"> réviser aussi les cartes pas encore dues</label>
+          </div>
+        </div>
+
+        <!-- Séance de révision -->
+        <div class="review" id="review" hidden>
+          <div class="review-top">
+            <span class="small muted" id="review-progress"></span>
+            <button class="btn btn-ghost" id="review-stop">Terminer</button>
+          </div>
+          <div class="review-bar" aria-hidden="true"><span id="review-bar"></span></div>
+          <div class="flashcard card" id="flashcard">
+            <p class="card-label" id="fc-meta"></p>
+            <p class="fc-question" id="fc-question"></p>
+            <p class="fc-answer" id="fc-answer" hidden></p>
+          </div>
+          <div class="btn-row review-actions">
+            <button class="btn btn-primary" id="fc-show">Voir la réponse <kbd>Espace</kbd></button>
+            <button class="btn btn-danger" id="fc-no" hidden>Je ne savais pas <kbd>1</kbd></button>
+            <button class="btn btn-primary" id="fc-yes" hidden>Je savais <kbd>2</kbd></button>
+          </div>
+        </div>
+
+        <!-- Statistiques des boîtes -->
+        <div class="card" id="box-stats-card">
+          <h2 class="card-label">Tes boîtes</h2>
+          <div class="boxes" id="box-stats"></div>
+          <p class="small muted">
+            Boîte 1 : revue chaque jour · 2 : tous les 2 jours · 3 : 4 jours · 4 : 8 jours · 5 : 16 jours.
+            Une erreur renvoie la carte en boîte 1.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== MES CARTES ===================== -->
+      <section class="panel" id="panel-cartes" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-label">Ajouter une carte</h2>
+          <p class="small muted">Recopie les définitions et les dates de ton propre cours : ce sont celles qui tomberont en contrôle.</p>
+          <form id="card-form">
+            <div class="field">
+              <label for="c-deck">Thème</label>
+              <select id="c-deck"></select>
+            </div>
+            <div class="field">
+              <label for="c-q">Question (recto)</label>
+              <input type="text" id="c-q" maxlength="200" required>
+            </div>
+            <div class="field">
+              <label for="c-a">Réponse (verso)</label>
+              <textarea id="c-a" rows="3" maxlength="600" required></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Ajouter la carte</button>
+          </form>
+        </div>
+        <div class="card" style="margin-top:var(--gap)">
+          <h2 class="card-label">Mes cartes ajoutées</h2>
+          <div id="custom-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="data/ses-hg.js"></script>
+  <script src="js/lib/leitner.js"></script>
+  <script src="js/ses-hg.js"></script>
+</body>
+</html>

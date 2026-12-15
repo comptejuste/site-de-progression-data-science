@@ -1,0 +1,125 @@
+/* =========================================================
+   base.css — les fondations visuelles du site
+   ---------------------------------------------------------
+   Tout ce qui définit l'identité "carnet de labo" est ici :
+   couleurs, polices, tailles. Les autres fichiers CSS
+   n'utilisent que ces variables (var(--...)), donc pour
+   changer une couleur partout, il suffit de la changer ici.
+   ========================================================= */
+
+/* ---------- Thème clair (par défaut) ---------- */
+:root {
+  --paper:       #f5f2ea;   /* fond, couleur papier */
+  --paper-2:     #ece7db;   /* fond des zones en retrait */
+  --card:        #fbf9f4;   /* fond des cartes */
+  --ink:         #1c1e1b;   /* texte principal, "encre" */
+  --ink-soft:    #5b5e57;   /* texte secondaire */
+  --line:        #d8d1c1;   /* traits et bordures */
+  --grid:        rgba(60, 80, 70, 0.06); /* quadrillage du fond */
+
+  --accent:      #1e6a4e;   /* vert encre : la couleur de la marque */
+  --accent-ink:  #ffffff;   /* texte posé sur l'accent */
+  --accent-soft: #dceae1;   /* accent très clair, pour les surlignages */
+  --warn:        #b0562b;   /* rouille : attention, retard */
+  --bad:         #a63b30;   /* rouge : erreur, réponse fausse */
+  --good:        #1e6a4e;   /* réussite = même vert que l'accent */
+
+  --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 2px 8px rgba(40,40,30,0.06);
+
+  /* Polices : serif pour les titres, sans-serif pour le texte,
+     mono pour tous les chiffres (heures, notes, scores). */
+  --font-title: "Fraunces", Georgia, serif;
+  --font-text:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:  "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius: 6px;           /* coins peu arrondis : plus "papier" que "appli" */
+  --gap: 1.25rem;
+
+  color-scheme: light;
+}
+
+/* ---------- Thème sombre ----------
+   Activé quand <html data-theme="dark">.
+   On ne redéfinit que les couleurs : le reste ne bouge pas. */
+:root[data-theme="dark"] {
+  --paper:       #111412;
+  --paper-2:     #181c19;
+  --card:        #161a17;
+  --ink:         #e4e2da;
+  --ink-soft:    #979b92;
+  --line:        #2b302c;
+  --grid:        rgba(140, 200, 170, 0.035);
+
+  --accent:      #5cc093;
+  --accent-ink:  #0d1410;
+  --accent-soft: #1b3128;
+  --warn:        #e0a35a;
+  --bad:         #e27b6b;
+  --good:        #5cc093;
+
+  --shadow: 0 1px 0 rgba(0,0,0,0.3);
+
+  color-scheme: dark;
+}
+
+/* ---------- Remise à zéro légère ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Le quadrillé : deux dégradés d'1px qui se répètent tous les 24px. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 .5em;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; font-family: var(--font-text); font-weight: 600; letter-spacing: 0; }
+
+p { margin: 0 0 1em; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+code, kbd, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Les chiffres en mono gardent tous la même largeur,
+   ce qui aligne proprement les colonnes de nombres. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible au clavier uniquement (accessibilité). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* L'attribut HTML "hidden" doit toujours cacher, même un élément
+   à qui une autre règle donne display:flex (ex : les boutons .btn). */
+[hidden] { display: none !important; }
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'œil. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

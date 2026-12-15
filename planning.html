@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning & journal · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/planning.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="planning">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 06 — organisation</p>
+        <h1>Planning & journal</h1>
+        <p class="lead">
+          Prévois tes séances, concentre-toi avec le minuteur, puis note ce que tu as appris.
+          Seules les séances <strong>faites</strong> comptent dans tes heures.
+        </p>
+      </header>
+
+      <!-- Petit sommaire interne à la page -->
+      <p class="btn-row subnav">
+        <a class="btn btn-ghost" href="#minuteur">Minuteur</a>
+        <a class="btn btn-ghost" href="#planning">Planning</a>
+        <a class="btn btn-ghost" href="#journal">Journal</a>
+      </p>
+
+      <!-- ===================== MINUTEUR ===================== -->
+      <section class="card timer" id="minuteur">
+        <h2 class="card-label">Minuteur de concentration</h2>
+
+        <div class="timer-body">
+          <!-- Anneau de progression dessiné en SVG ; js/planning.js règle sa longueur -->
+          <div class="timer-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+              <circle class="ring-fg" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="timer-center">
+              <div class="timer-phase" id="timer-phase">Concentration</div>
+              <div class="timer-time num" id="timer-time" role="timer" aria-live="off">25:00</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <div class="field">
+              <label for="timer-subject">Matière</label>
+              <select id="timer-subject"></select>
+            </div>
+            <div class="field">
+              <span class="field-label">Durée</span>
+              <div class="segmented" id="timer-presets">
+                <label><input type="radio" name="preset" value="25-5" checked><span>25 / 5</span></label>
+                <label><input type="radio" name="preset" value="50-10"><span>50 / 10</span></label>
+                <label><input type="radio" name="preset" value="custom"><span>Perso</span></label>
+              </div>
+              <div class="custom-duration" id="custom-duration" hidden>
+                <input type="number" id="custom-focus" min="1" max="180" value="40" aria-label="Minutes de concentration">
+                <span class="muted small">min de travail</span>
+                <input type="number" id="custom-break" min="1" max="60" value="8" aria-label="Minutes de pause">
+                <span class="muted small">min de pause</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="timer-start">Démarrer</button>
+              <button class="btn" id="timer-pause" hidden>Pause</button>
+              <button class="btn btn-danger" id="timer-stop" hidden>Arrêter</button>
+            </div>
+            <p class="small muted" id="timer-hint">
+              À la fin d'une période de concentration, la séance est ajoutée automatiquement à ton planning.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PLANNING ===================== -->
+      <section class="card" id="planning">
+        <div class="week-head">
+          <h2 class="card-label">Planning de la semaine</h2>
+          <div class="btn-row">
+            <button class="btn btn-icon" id="week-prev" aria-label="Semaine précédente">←</button>
+            <span class="week-title" id="week-title"></span>
+            <button class="btn btn-icon" id="week-next" aria-label="Semaine suivante">→</button>
+            <button class="btn btn-ghost" id="week-today">Aujourd'hui</button>
+          </div>
+        </div>
+
+        <p class="week-total">
+          Fait : <strong class="num" id="week-done">0 min</strong>
+          <span class="muted">sur <span class="num" id="week-planned">0 min</span> prévues</span>
+        </p>
+
+        <div class="week-grid" id="week-grid"></div>
+
+        <details class="add-session">
+          <summary class="btn btn-primary">+ Ajouter une séance</summary>
+          <form id="session-form" class="session-form">
+            <div class="field">
+              <label for="f-date">Jour</label>
+              <input type="date" id="f-date" required>
+            </div>
+            <div class="field">
+              <label for="f-start">Début</label>
+              <input type="time" id="f-start" value="17:30" required>
+            </div>
+            <div class="field">
+              <label for="f-duration">Durée (min)</label>
+              <input type="number" id="f-duration" min="5" max="600" step="5" value="45" required>
+            </div>
+            <div class="field">
+              <label for="f-subject">Matière</label>
+              <select id="f-subject"></select>
+            </div>
+            <div class="field field-wide">
+              <label for="f-title">Intitulé (facultatif)</label>
+              <input type="text" id="f-title" maxlength="80" placeholder="ex : fiche fonctions + 5 exos">
+            </div>
+            <div class="btn-row field-wide">
+              <button class="btn btn-primary" type="submit">Ajouter</button>
+              <button class="btn btn-ghost" type="button" id="copy-week">Recopier les séances de la semaine précédente</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <!-- ===================== JOURNAL ===================== -->
+      <section class="card" id="journal">
+        <h2 class="card-label">Journal d'apprentissage</h2>
+        <div class="journal">
+          <div class="journal-editor">
+            <div class="field">
+              <label for="j-date">Jour</label>
+              <input type="date" id="j-date">
+            </div>
+            <div class="field">
+              <label for="j-text">Qu'as-tu appris aujourd'hui&nbsp;? Qu'est-ce qui reste flou&nbsp;?</label>
+              <textarea id="j-text" rows="8" placeholder="Ex : j'ai compris pourquoi on change le sens d'une inégalité quand on multiplie par un négatif…"></textarea>
+            </div>
+            <p class="small muted" id="j-status">Enregistrement automatique.</p>
+          </div>
+          <div class="journal-list">
+            <h3>Entrées précédentes</h3>
+            <ul id="j-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/lib/work.js"></script>
+  <script src="js/planning.js"></script>
+</body>
+</html>

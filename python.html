@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python · Carnet</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <!-- KaTeX (formules) et CodeMirror 5 (éditeur de code) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.19/lib/codemirror.css">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/python.css">
+
+  <script src="js/theme-init.js"></script>
+</head>
+<body data-page="python">
+  <div class="app">
+    <nav id="site-nav"></nav>
+
+    <main class="main">
+      <header class="page-head">
+        <p class="eyebrow">§ 02 — python</p>
+        <h1>Python, de zéro aux données</h1>
+        <p class="lead">
+          Le code s'exécute directement dans ton navigateur, rien à installer.
+          Lis la leçon, fais l'exercice, clique sur « Vérifier » : les tests te disent si c'est juste.
+        </p>
+      </header>
+
+      <div class="py-layout">
+        <!-- Liste des leçons (remplie par python.js) -->
+        <aside class="lesson-nav" aria-label="Leçons">
+          <select id="lesson-select" class="lesson-select" aria-label="Choisir une leçon"></select>
+          <div id="lesson-list"></div>
+        </aside>
+
+        <div class="lesson-main">
+          <article class="card lesson" id="lesson"></article>
+
+          <section class="card exercise-card">
+            <div class="ex-title">
+              <h2 class="card-label" id="ex-label">Exercice</h2>
+              <span class="py-status small" id="py-status">Python : chargement…</span>
+            </div>
+            <div class="ex-prompt" id="ex-prompt"></div>
+
+            <!-- L'éditeur CodeMirror remplace ce textarea -->
+            <textarea id="editor" aria-label="Ton code Python"></textarea>
+
+            <div class="btn-row py-actions">
+              <button class="btn" id="run-btn" title="Ctrl + Entrée">▶ Exécuter</button>
+              <button class="btn btn-primary" id="check-btn">✓ Vérifier</button>
+              <button class="btn btn-ghost" id="hint-btn">Indice</button>
+              <button class="btn btn-ghost" id="solution-btn">Solution</button>
+              <button class="btn btn-ghost" id="reset-btn">Repartir de zéro</button>
+            </div>
+            <p class="small muted kbd-hint">Astuce : <kbd>Ctrl</kbd> + <kbd>Entrée</kbd> exécute le code.</p>
+
+            <div class="hint notice" id="hint" hidden></div>
+
+            <div class="console-wrap">
+              <p class="card-label">Sortie</p>
+              <pre class="console" id="console" aria-live="polite"></pre>
+            </div>
+
+            <ul class="tests" id="tests" aria-live="polite"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/lib/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.19/lib/codemirror.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.19/mode/python/python.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.19/addon/edit/matchbrackets.js"></script>
+
+  <script src="data/python-lecons.js"></script>
+  <script src="js/lib/katex-render.js"></script>
+  <script src="js/python.js"></script>
+</body>
+</html>
